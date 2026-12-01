@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { Clock, Shield, Globe, HelpCircle } from "lucide-react";
+import { Shield, Globe, HelpCircle } from "lucide-react";
 import { SEOFactory } from "@/lib/seo";
 import type { Locale, FAQItem } from "@/lib/seo";
 import { BUSINESS_PROFILE } from "@/lib/seo/constants/meta-constants";
@@ -52,11 +52,7 @@ export default async function FAQPage({ params }: Props) {
         description={t("hero.description")}
         breadcrumb={<Breadcrumb />}
       >
-        <div className="grid gap-4 sm:grid-cols-3">
-          <p className="flex items-center gap-3 text-slate-200">
-            <Clock className="h-5 w-5 text-emerald-300" aria-hidden="true" />
-            {t("hero.features.quick")}
-          </p>
+        <div className="grid gap-4 sm:grid-cols-2">
           <p className="flex items-center gap-3 text-slate-200">
             <Shield className="h-5 w-5 text-emerald-300" aria-hidden="true" />
             {t("hero.features.expert")}

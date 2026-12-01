@@ -35,7 +35,7 @@ vi.mock("next/image", () => ({
 }));
 
 describe("HeroSection", () => {
-  it("renders the availability badge, heading, credentials and fact chips", () => {
+  it("renders the location badge, heading, credentials and fact chips", () => {
     render(<HeroSection />);
     expect(screen.getByText("badge")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("heading");
@@ -75,7 +75,7 @@ describe("HeroSection", () => {
     expect(screen.getByAltText("imageAlt")).toHaveClass("h-12", "w-12");
   });
 
-  it("renders the availability line without a button-like pill", () => {
+  it("renders the location line without a button-like pill", () => {
     render(<HeroSection />);
     const badge = screen.getByText("badge");
     expect(badge.className).not.toContain("border");

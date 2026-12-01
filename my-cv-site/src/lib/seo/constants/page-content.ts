@@ -6,8 +6,7 @@ export const HOMEPAGE_CONTENT = {
     SECONDARY: ['React developer Netherlands', 'Next.js engineer Amsterdam Utrecht', 'Angular developer Rotterdam Den Haag'],
     LONG_TAIL: [
       'Senior frontend engineer ten years React Next.js Angular',
-      'Legacy to server-side rendered React without downtime',
-      'Frontend engineer available immediately Randstad'
+      'Legacy to server-side rendered React without downtime'
     ]
   }
 } as const;
@@ -117,7 +116,7 @@ export const BLOG_CONTENT = {
 export const FAQ_CONTENT = {
   SEO_FOCUS: {
     PRIMARY: 'Freelance frontend engineer questions',
-    SECONDARY: ['Frontend engineer rate Netherlands', 'Hybrid frontend engagement Randstad', 'Immediate availability frontend engineer'],
+    SECONDARY: ['Frontend engineer rate Netherlands', 'Hybrid frontend engagement Randstad'],
     SERVICE_FOCUSED: ['How a frontend engagement starts', 'Working with a backend team', 'Handover and documentation']
   }
 } as const;

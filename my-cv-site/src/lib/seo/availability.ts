@@ -41,7 +41,3 @@ export function pastAvailabilityDates(text: string, today: Date): string[] {
     })
     .map(([phrase]) => phrase);
 }
-
-export function isPastStartDate(startDate: string | null, today: Date): boolean {
-  return startDate !== null && Date.parse(startDate) < startOfDay(today);
-}

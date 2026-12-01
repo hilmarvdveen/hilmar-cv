@@ -7,7 +7,6 @@ import {
   Mail,
   Phone,
   MapPin,
-  Calendar,
   Code,
   Palette,
   Zap,
@@ -113,10 +112,6 @@ export const Footer = () => {
               <div className="flex items-center space-x-3">
                 <MapPin className="w-4 h-4 text-emerald-400 flex-shrink-0" />
                 <span>{t("about.location")}</span>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Calendar className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-                <span>{t("about.availability")}</span>
               </div>
             </div>
           </div>

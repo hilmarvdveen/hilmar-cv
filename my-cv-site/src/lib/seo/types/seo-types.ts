@@ -247,7 +247,7 @@ export type Offer = {
   price?: string;
   priceCurrency?: string;
   priceRange?: string;
-  availability: string;
+  availability?: string;
   validFrom?: string;
   validThrough?: string;
   seller: Organization;

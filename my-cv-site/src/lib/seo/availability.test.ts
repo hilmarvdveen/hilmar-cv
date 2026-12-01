@@ -3,56 +3,15 @@ import englishMessages from "@/i18n/messages/en.json";
 import dutchMessages from "@/i18n/messages/nl.json";
 import * as metaConstants from "./constants/meta-constants";
 import * as pageContent from "./constants/page-content";
-import { AVAILABILITY } from "./constants/meta-constants";
-import { isPastStartDate, pastAvailabilityDates } from "./availability";
+import { pastAvailabilityDates } from "./availability";
+import { SEOFactory } from "./factory";
 
 const REVIEW_DAY = new Date("2026-10-05T12:00:00Z");
 
 const messagesByLocale = { en: englishMessages, nl: dutchMessages } as const;
 
-const STATEMENT_KEYS = [
-  "common.nav.availability",
-  "footer.about.availability",
-  "booking.summary.practical.0",
-  "services.frontend.engagement.terms.0",
-  "services.fullstack.engagement.terms.0",
-  "services.designSystems.engagement.terms.0",
-  "services.consulting.engagement.terms.0",
-];
-
-const SHORT_KEYS = [
-  "home.hiring.facts.0.value",
-  "faq.hero.features.quick",
-  "contact.facts.items.0.value",
-];
-
-const STATEMENT_ENDING_KEYS = [
-  "regions.hub.description",
-  "regions.amsterdam.description",
-  "regions.utrecht.description",
-  "regions.rotterdam.description",
-  "regions.den-haag.description",
-  "regions.hub.heroDescription",
-  "regions.amsterdam.heroDescription",
-  "regions.utrecht.heroDescription",
-  "regions.rotterdam.heroDescription",
-  "regions.den-haag.heroDescription",
-];
-
-function valueAt(source: unknown, path: string): unknown {
-  return path
-    .split(".")
-    .reduce<unknown>(
-      (node, key) => (node as Record<string, unknown> | undefined)?.[key],
-      source,
-    );
-}
-
-function textAt(source: unknown, path: string): string {
-  const value = valueAt(source, path);
-  if (typeof value !== "string") throw new Error(`no text at ${path}`);
-  return value;
-}
+const IMMEDIATE_AVAILABILITY =
+  /\bavailable (?:immediately|now)\b|\bimmediate(?:ly)? availab|\bdirecte? (?:beschikbaar|inzetbaar)|\b(?:meteen|nu) beschikbaar|\bper direct\b|^(?:immediately|direct)(?:\.|$)/i;
 
 function collectStrings(node: unknown, path: string, found: [string, string][]): [string, string][] {
   if (typeof node === "string") {
@@ -94,17 +53,6 @@ describe("pastAvailabilityDates", () => {
   });
 });
 
-describe("isPastStartDate", () => {
-  it("treats no start date as available now", () => {
-    expect(isPastStartDate(null, REVIEW_DAY)).toBe(false);
-  });
-
-  it("flags a start date before today and accepts today", () => {
-    expect(isPastStartDate("2026-10-01", REVIEW_DAY)).toBe(true);
-    expect(isPastStartDate("2026-10-05", REVIEW_DAY)).toBe(false);
-  });
-});
-
 describe("availability stays current", () => {
   const today = new Date();
 
@@ -121,21 +69,45 @@ describe("availability stays current", () => {
       .filter(([, phrases]) => phrases.length > 0);
     expect(stale).toEqual([]);
   });
-
-  it("the start date has not passed", () => {
-    expect(isPastStartDate(AVAILABILITY.START_DATE, today)).toBe(false);
-  });
 });
 
-describe("every availability line follows the one source", () => {
-  it.each(Object.entries(messagesByLocale))("%s", (locale, messages) => {
-    const statement = AVAILABILITY.STATEMENT[locale as keyof typeof AVAILABILITY.STATEMENT];
-    const short = AVAILABILITY.SHORT[locale as keyof typeof AVAILABILITY.SHORT];
-    for (const key of STATEMENT_KEYS) expect(textAt(messages, key), key).toBe(statement);
-    for (const key of SHORT_KEYS) expect(textAt(messages, key), key).toBe(short);
-    for (const key of STATEMENT_ENDING_KEYS) expect(textAt(messages, key).endsWith(` ${statement}.`), key).toBe(true);
-    expect(textAt(messages, "home.hero.badge").startsWith(`${statement} · `)).toBe(true);
-    expect(textAt(messages, "about.hiring.intro")).toContain(` ${statement}. <book>`);
-    expect(textAt(messages, "faq.categories.general.questions.1.answer").startsWith(`${short}. `)).toBe(true);
+describe("the site makes no immediate availability claim", () => {
+  const claimsIn = (source: unknown) =>
+    collectStrings(source, "", []).filter(([, text]) => IMMEDIATE_AVAILABILITY.test(text));
+
+  it.each([
+    "Available immediately",
+    "Immediately",
+    "Immediately. 32 to 40 hours a week.",
+    "the rate, immediate availability, hybrid work",
+    "Direct beschikbaar",
+    "Direct",
+    "Direct. 32 tot 40 uur per week.",
+    "directe beschikbaarheid",
+    "Per direct beschikbaar",
+  ])("recognises the claim in %s", (text) => {
+    expect(claimsIn([text])).toHaveLength(1);
+  });
+
+  it.each(["Direct in je agenda", "Direct contact", "Straight into your calendar", "4 times available"])(
+    "accepts %s",
+    (text) => {
+      expect(claimsIn([text])).toEqual([]);
+    },
+  );
+
+  it.each(Object.entries(messagesByLocale))("%s messages", (_, messages) => {
+    expect(claimsIn(messages)).toEqual([]);
+  });
+
+  it("the SEO constants, apart from the short value the seed needs", () => {
+    const claims = claimsIn({ ...metaConstants, ...pageContent }).map(([path]) => path);
+    expect(claims).toEqual(["AVAILABILITY.SHORT.en", "AVAILABILITY.SHORT.nl"]);
+  });
+
+  it.each(["en", "nl"] as const)("the %s home, FAQ and about metadata and structured data", (locale) => {
+    for (const page of [SEOFactory.homepage(locale), SEOFactory.faq(locale, []), SEOFactory.about(locale)]) {
+      expect(claimsIn([page.metadata, JSON.parse(page.structuredData)])).toEqual([]);
+    }
   });
 });

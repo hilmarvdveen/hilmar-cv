@@ -14,7 +14,6 @@ import type {
 } from '../types/seo-types';
 
 import {
-  AVAILABILITY,
   BUSINESS_PROFILE,
   PRICING,
   QUALIFICATIONS,
@@ -169,9 +168,9 @@ export class SchemaGenerator {
     const title = BUSINESS_PROFILE.TITLE.toLowerCase();
     const city = BUSINESS_PROFILE.REGISTERED_ADDRESS.CITY;
     if (locale === 'nl') {
-      return `Freelance ${title} in ${city}, werkt in de Randstad, hybride of remote. Ruim tien jaar senior in ${BUSINESS_PROFILE.SPECIALIZATION_DUTCH}, sinds ${BUSINESS_PROFILE.ESTABLISHED}. Opdrachten bij bol.com, de Belastingdienst, de Nationale Postcode Loterij en Athlon. ${QUALIFICATIONS.EDUCATION_DUTCH}. ${AVAILABILITY.STATEMENT.nl}.`;
+      return `Freelance ${title} in ${city}, werkt in de Randstad, hybride of remote. Ruim tien jaar senior in ${BUSINESS_PROFILE.SPECIALIZATION_DUTCH}, sinds ${BUSINESS_PROFILE.ESTABLISHED}. Opdrachten bij bol.com, de Belastingdienst, de Nationale Postcode Loterij en Athlon. ${QUALIFICATIONS.EDUCATION_DUTCH}.`;
     }
-    return `Freelance ${title} based in ${city}, working across the Randstad, hybrid or remote. ${BUSINESS_PROFILE.YEARS_EXPERIENCE} years senior in ${BUSINESS_PROFILE.SPECIALIZATION}, since ${BUSINESS_PROFILE.ESTABLISHED}. Engagements at bol.com, the Dutch Tax Administration, Nationale Postcode Loterij and Athlon. ${QUALIFICATIONS.EDUCATION}. ${AVAILABILITY.STATEMENT.en}.`;
+    return `Freelance ${title} based in ${city}, working across the Randstad, hybrid or remote. ${BUSINESS_PROFILE.YEARS_EXPERIENCE} years senior in ${BUSINESS_PROFILE.SPECIALIZATION}, since ${BUSINESS_PROFILE.ESTABLISHED}. Engagements at bol.com, the Dutch Tax Administration, Nationale Postcode Loterij and Athlon. ${QUALIFICATIONS.EDUCATION}.`;
   }
 
   private generatePersonSchema(locale: Locale): PersonSchema {
@@ -262,7 +261,6 @@ export class SchemaGenerator {
       name,
       description,
       priceRange: `€${PRICING.HOURLY_RATE_MIN}-${PRICING.HOURLY_RATE_MAX}`,
-      availability: 'https://schema.org/InStock',
       seller: {
         '@type': SCHEMA_TYPES.ORGANIZATION,
         name: BUSINESS_PROFILE.COMPANY
@@ -364,7 +362,6 @@ export class SchemaGenerator {
         name: service.name,
         description: `${service.description} Hourly rate excluding VAT.`,
         priceRange: `€${PRICING.HOURLY_RATE_MIN}-${PRICING.HOURLY_RATE_MAX}`,
-        availability: 'https://schema.org/InStock',
         seller: {
           '@type': SCHEMA_TYPES.ORGANIZATION,
           name: BUSINESS_PROFILE.COMPANY

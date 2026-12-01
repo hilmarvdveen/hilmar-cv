@@ -99,13 +99,14 @@ booking button sits after a `gap-1 xl:gap-2` link group, separated from the
 nav links by a `mx-2 h-6 w-px bg-gray-200` divider and its own `ml-6`, and the
 language switcher carries `ml-6` too.
 
-The availability badge that used to sit next to the desktop booking button
-was removed on 3 September 2026. It duplicated a claim that already lives in
-several other places: the homepage hero chip row, the footer's about column,
-the contact page's facts, the FAQ's availability chip, and the service pages'
-terms. The mobile drawer keeps its own availability line (`Calendar` icon
-plus `nav.availability`) in a bordered block between the drawer header and
-the nav list, since the drawer has no other surface carrying that fact.
+The site makes no availability claim since 1 December 2026. The badge next
+to the desktop booking button went on 3 September 2026, and the remaining
+lines (hero, hiring and contact facts, footer, drawer, FAQ chip, service
+terms and region pages) went with this change. `availability.test.ts` fails
+when one of its known phrases returns to the messages, the SEO constants or
+the home, FAQ and about metadata and structured data. The mobile
+drawer keeps a bordered block between the drawer header and the nav list,
+with the WhatsApp link only.
 
 ## Footer bottom bar
 

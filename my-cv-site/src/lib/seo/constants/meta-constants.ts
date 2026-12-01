@@ -52,12 +52,8 @@ export const BUSINESS_PROFILE = {
 export type AvailabilityText = { readonly en: string; readonly nl: string };
 
 export const AVAILABILITY: {
-  readonly START_DATE: string | null;
-  readonly STATEMENT: AvailabilityText;
   readonly SHORT: AvailabilityText;
 } = {
-  START_DATE: null,
-  STATEMENT: { en: 'Available immediately', nl: 'Direct beschikbaar' },
   SHORT: { en: 'Immediately', nl: 'Direct' }
 };
 

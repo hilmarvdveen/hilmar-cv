@@ -14,7 +14,7 @@ import { RegionEngagementCard } from "./RegionEngagementCard";
 
 type Shape = { title: string; body: string };
 type Question = { question: string; answer: string };
-type Fact = { label: string; value: string; detail: string; highlight?: boolean };
+type Fact = { label: string; value: string; detail: string };
 
 const LAST_ROW_SPAN_CLASS = "sm:col-span-2 sm:border-t sm:border-gray-200 sm:pt-6";
 
@@ -40,7 +40,7 @@ export const RegionPage = ({ region, locale, engagements, nearby, sector, posts,
   const travel = t.raw(`${region.id}.travel`) as string[];
   const shapes = t.raw(`${region.id}.shapes`) as Shape[];
   const questions = t.raw(`${region.id}.questions`) as Question[];
-  const facts = (home.raw("hiring.facts") as Fact[]).filter((fact) => !fact.highlight);
+  const facts = home.raw("hiring.facts") as Fact[];
 
   return (
     <>

@@ -117,8 +117,8 @@ const STATIC_ENTRIES: SearchEntry[] = [
     kind: "page",
     title: { en: "FAQ", nl: "Veelgestelde vragen" },
     description: {
-      en: "Answers on rate, availability, the Wet DBA, accessibility and how an engagement runs.",
-      nl: "Antwoorden over tarief, beschikbaarheid, de Wet DBA, toegankelijkheid en hoe een opdracht loopt.",
+      en: "Answers on rate, the Wet DBA, accessibility and how an engagement runs.",
+      nl: "Antwoorden over tarief, de Wet DBA, toegankelijkheid en hoe een opdracht loopt.",
     },
     keywords: [
       "faq",
@@ -128,9 +128,6 @@ const STATIC_ENTRIES: SearchEntry[] = [
       "tarief",
       "uurtarief",
       "rate",
-      "beschikbaar",
-      "beschikbaarheid",
-      "availability",
       "toegankelijkheid",
       "accessibility",
       "wcag",

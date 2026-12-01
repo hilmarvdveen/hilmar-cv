@@ -5,7 +5,7 @@
         "lane": "The old system stays live",
         "ramp": "Traffic moves over one step at a time"
     },
-            "badge": "Available immediately · the Randstad, hybrid or remote",
+            "badge": "The Randstad, hybrid or remote",
             "heading": "Senior frontend, owned end to end. From legacy spec to live cut-over.",
             "description": "Ten-plus years senior in React and Angular, most recently at bol.com. I build the pages customers see, from specification to production, shape the GraphQL contract with the backend team, and ramp them onto live traffic in reversible steps.",
             "bookCall": "Book a 30-minute call",
@@ -22,7 +22,7 @@
             "role": "Senior Frontend Engineer",
             "readerLine": "The pages your revenue comes from need rebuilding, and they cannot go offline while it happens.",
             "ctaNote": "Straight into your calendar. No obligation.",
-            "factsLink": "Rate, availability and KVK"
+            "factsLink": "Rate and KVK"
         },
         "results": {
             "title": "What these engagements delivered",
@@ -247,40 +247,30 @@
             "title": "Everything you need to contract me, on one screen",
             "facts": [
                 {
-                    "label": "Availability",
-                    "value": "Immediately",
-                    "highlight": true
-                },
-                {
                     "label": "Location",
                     "href": "/freelance-frontend-developer",
                     "value": "The Randstad, hybrid or remote",
-                    "detail": "1 to 2 days on site works well",
-                    "highlight": false
+                    "detail": "1 to 2 days on site works well"
                 },
                 {
                     "label": "Company",
                     "value": "Hilmar ICT Services",
-                    "detail": "KVK 97564303 · Zandvoort NL",
-                    "highlight": false
+                    "detail": "KVK 97564303 · Zandvoort NL"
                 },
                 {
                     "label": "Contract type",
                     "value": "Freelance ZZP",
-                    "detail": "32 to 40 hours a week",
-                    "highlight": false
+                    "detail": "32 to 40 hours a week"
                 },
                 {
                     "label": "Languages",
                     "value": "Dutch native, English fluent",
-                    "detail": "",
-                    "highlight": false
+                    "detail": ""
                 },
                 {
                     "label": "Rate",
                     "value": "€95 to €125 per hour",
-                    "detail": "Depending on project type and work. We set the scope in the call.",
-                    "highlight": false
+                    "detail": "Depending on project type and work. We set the scope in the call."
                 }
             ],
             "faq": {
@@ -374,7 +364,6 @@
             "openMenu": "Open menu",
             "closeMenu": "Close menu",
             "language": "Language",
-            "availability": "Available immediately",
             "search": "Search",
             "menuLabel": "Main menu"
         },
@@ -1021,7 +1010,7 @@
         ],
         "cta": {
             "title": "Which of these looks like your situation?",
-            "description": "Thirty minutes on a call is enough to tell whether the same approach fits your platform. Freelance through Hilmar ICT Services, available immediately.",
+            "description": "Thirty minutes on a call is enough to tell whether the same approach fits your platform. Freelance through Hilmar ICT Services.",
             "button": "Book a 30-minute call"
         }
     },
@@ -1081,10 +1070,6 @@
             "fitLink": "Check your vacancy against my work history",
             "title": "The practical details",
             "items": [
-                {
-                    "label": "Availability",
-                    "value": "Immediately"
-                },
                 {
                     "label": "Contract type",
                     "value": "Freelance ZZP via Hilmar ICT Services, KVK 97564303"
@@ -1338,7 +1323,6 @@
                     }
                 ],
                 "terms": [
-                    "Available immediately",
                     "32 to 40 hours a week, six months or longer",
                     "The Randstad, 1 to 2 days on site, or fully remote",
                     "Freelance through Hilmar ICT Services, KVK 97564303",
@@ -1536,7 +1520,6 @@
                     }
                 ],
                 "terms": [
-                    "Available immediately",
                     "32 to 40 hours a week, six months or longer",
                     "The Randstad, 1 to 2 days on site, or fully remote",
                     "Freelance through Hilmar ICT Services, KVK 97564303",
@@ -1715,7 +1698,6 @@
                     }
                 ],
                 "terms": [
-                    "Available immediately",
                     "32 to 40 hours a week, six months or longer",
                     "The Randstad, 1 to 2 days on site, or fully remote",
                     "Freelance through Hilmar ICT Services, KVK 97564303",
@@ -1866,7 +1848,6 @@
                     }
                 ],
                 "terms": [
-                    "Available immediately",
                     "32 to 40 hours a week, six months or longer",
                     "The Randstad, 1 to 2 days on site, or fully remote",
                     "Freelance through Hilmar ICT Services, KVK 97564303",
@@ -1888,7 +1869,7 @@
             "title": "What changes when I join your team",
             "lead": "I rebuild the pages a business earns its money on without taking them offline, and I leave behind a team that ships faster afterwards.",
             "role": "Freelance senior frontend engineer",
-            "factsLink": "Availability, KVK and working arrangement",
+            "factsLink": "KVK and working arrangement",
             "cv": "Download CV"
         },
         "value": {
@@ -1977,7 +1958,7 @@
         "hiring": {
           "eyebrow": "Practical",
           "title": "What you need to hire me",
-          "intro": "I am Hilmar van der Veen, a freelance senior frontend engineer based in Zandvoort. Since 2016 I have worked on the front end of large web platforms, most recently at bol.com and before that at the Belastingdienst, the Nationale Postcode Loterij and Athlon. React and Angular are the daily work, with TypeScript, GraphQL and accessibility around them. Available immediately. <book>Book a 30-minute call</book>.",
+          "intro": "I am Hilmar van der Veen, a freelance senior frontend engineer based in Zandvoort. Since 2016 I have worked on the front end of large web platforms, most recently at bol.com and before that at the Belastingdienst, the Nationale Postcode Loterij and Athlon. React and Angular are the daily work, with TypeScript, GraphQL and accessibility around them. <book>Book a 30-minute call</book>.",
           "facts": [
             {
               "label": "Working arrangement",
@@ -2060,9 +2041,8 @@
         "hero": {
             "title": "Answers before",
             "subtitle": "the first call",
-            "description": "Availability, rate, way of working and contract form are answered here, so a call can start at the actual question. Anything missing goes in a message, or in the first thirty minutes.",
+            "description": "Rate, way of working and contract form are answered here, so a call can start at the actual question. Anything missing goes in a message, or in the first thirty minutes.",
             "features": {
-                "quick": "Immediately",
                 "expert": "React and Angular, senior since 2016",
                 "remote": "The Randstad or remote"
             }
@@ -2079,8 +2059,8 @@
                         "answer": "I am Hilmar van der Veen, a freelance senior frontend engineer. I rebuild the pages a business earns its money on without taking them offline, and I leave behind a team that ships faster afterwards. I have more than ten years of frontend experience, senior throughout since 2016, in React and Angular. I work through my own company, Hilmar ICT Services, KVK 97564303, based in Zandvoort."
                     },
                     {
-                        "question": "When are you available and for how many hours?",
-                        "answer": "Immediately. 32 to 40 hours a week, for six months or longer. My engagement at bol.com ran from July 2025 to October 2026 and was extended three times. On 1 October 2026 bol.com ended the engagement of all external staff, mine included. <book>Book a 30-minute call</book>."
+                        "question": "How many hours a week, and for how long?",
+                        "answer": "32 to 40 hours a week, for six months or longer. My engagement at bol.com ran from July 2025 to October 2026 and was extended three times. <book>Book a 30-minute call</book>."
                     },
                     {
                         "question": "Where do you work, and in which languages?",
@@ -2562,7 +2542,6 @@
             ],
             "practicalTitle": "Practical",
             "practical": [
-                "Available immediately",
                 "The Randstad, hybrid or remote, 1 to 2 days on site works well",
                 "Freelance ZZP via Hilmar ICT Services, KVK 97564303",
                 "€95 to €125 per hour, depending on project type and work"
@@ -2600,8 +2579,7 @@
             "name": "Hilmar van der Veen",
             "title": "Senior Frontend Engineer",
             "description": "Freelance senior frontend engineer. React and Angular, in the Randstad and remote.",
-            "location": "Zandvoort NL • the Randstad, hybrid or remote",
-            "availability": "Available immediately"
+            "location": "Zandvoort NL • the Randstad, hybrid or remote"
         },
         "services": {
             "title": "Services",
@@ -2694,9 +2672,9 @@
     "regions": {
         "hub": {
             "title": "Hire a freelance frontend developer in the Randstad",
-            "description": "Where I work: {cities}, hybrid or remote. Twelve engagements since 2016. Available immediately.",
+            "description": "Where I work: {cities}, hybrid or remote. Twelve engagements since 2016.",
             "heroTitle": "Hire a freelance frontend developer in the Randstad",
-            "heroDescription": "I am Hilmar van der Veen, a freelance senior frontend engineer, and I work for teams in {cities}, hybrid or remote. Available immediately.",
+            "heroDescription": "I am Hilmar van der Veen, a freelance senior frontend engineer, and I work for teams in {cities}, hybrid or remote.",
             "baseTitle": "Home base and rhythm",
             "baseBody": "Hilmar ICT Services is based in Zandvoort, in {province}. In that province I did {count} of my {total} engagements.",
             "baseRhythm": "Amsterdam is half an hour by train, The Hague a little over three quarters of an hour, and Utrecht and Rotterdam a little over an hour. One or two days a week on site works well. The other days I work remote, in Dutch or in English.",
@@ -2727,9 +2705,9 @@
         "amsterdam": {
             "name": "Amsterdam",
             "title": "Freelance frontend developer in Amsterdam",
-            "description": "Senior frontend developer, freelance. {count} engagements in Amsterdam, among them Nationale Postcode Loterij. Available immediately.",
+            "description": "Senior frontend developer, freelance. {count} engagements in Amsterdam, among them Nationale Postcode Loterij.",
             "heroTitle": "Freelance frontend developer in Amsterdam",
-            "heroDescription": "I am Hilmar van der Veen, a freelance senior frontend engineer, and {count} of my {total} engagements since 2016 were in Amsterdam. Available immediately.",
+            "heroDescription": "I am Hilmar van der Veen, a freelance senior frontend engineer, and {count} of my {total} engagements since 2016 were in Amsterdam.",
             "hubLine": "{count} engagements, from a design system for Nationale Postcode Loterij to one component library for Randstad and Yacht.",
             "engagementsLead": "From a campaign system for Nationale Postcode Loterij to a component library for Randstad and Yacht.",
             "travel": [
@@ -2772,9 +2750,9 @@
         "utrecht": {
             "name": "Utrecht",
             "title": "Freelance frontend developer in Utrecht",
-            "description": "Senior frontend developer, freelance. In Utrecht at bol.com and Bluefield Smart Access. React, GraphQL and .NET. Available immediately.",
+            "description": "Senior frontend developer, freelance. In Utrecht at bol.com and Bluefield Smart Access. React, GraphQL and .NET.",
             "heroTitle": "Freelance frontend developer in Utrecht",
-            "heroDescription": "I am Hilmar van der Veen, a freelance senior frontend engineer, and in Utrecht I worked at bol.com and at Bluefield Smart Access before that. Available immediately.",
+            "heroDescription": "I am Hilmar van der Veen, a freelance senior frontend engineer, and in Utrecht I worked at bol.com and at Bluefield Smart Access before that.",
             "hubLine": "{count} engagements, bol.com the most recent.",
             "engagementsLead": "{count} engagements, the most recent first.",
             "travel": [
@@ -2817,9 +2795,9 @@
         "rotterdam": {
             "name": "Rotterdam",
             "title": "Freelance frontend developer in Rotterdam",
-            "description": "Senior frontend developer, freelance. At Opinity in Rotterdam I built the frontend and the backend of a trip registration. Available immediately.",
+            "description": "Senior frontend developer, freelance. At Opinity in Rotterdam I built the frontend and the backend of a trip registration.",
             "heroTitle": "Freelance frontend developer in Rotterdam",
-            "heroDescription": "I am Hilmar van der Veen, a freelance senior frontend engineer, and in Rotterdam I built the frontend and the backend of a trip registration at Opinity. Available immediately.",
+            "heroDescription": "I am Hilmar van der Veen, a freelance senior frontend engineer, and in Rotterdam I built the frontend and the backend of a trip registration at Opinity.",
             "hubLine": "One engagement, on site: frontend and backend in four months at Opinity.",
             "engagementsLead": "An application that works on a phone, built for use out on the road and on site.",
             "travel": [
@@ -2854,9 +2832,9 @@
         "den-haag": {
             "name": "The Hague",
             "title": "Freelance frontend developer in The Hague",
-            "description": "Senior frontend developer, freelance. Government forms platform at the Belastingdienst, Angular and .NET at Ortec in Zoetermeer. Available immediately.",
+            "description": "Senior frontend developer, freelance. Government forms platform at the Belastingdienst, Angular and .NET at Ortec in Zoetermeer.",
             "heroTitle": "Freelance frontend developer in The Hague",
-            "heroDescription": "I am Hilmar van der Veen, a freelance senior frontend engineer, and I worked on site at Ortec in Zoetermeer, near The Hague. Available immediately.",
+            "heroDescription": "I am Hilmar van der Veen, a freelance senior frontend engineer, and I worked on site at Ortec in Zoetermeer, near The Hague.",
             "hubLine": "Public sector at the Belastingdienst, on site at Ortec in Zoetermeer.",
             "engagementsLead": "The public sector in Apeldoorn, and Zoetermeer, near The Hague.",
             "travel": [

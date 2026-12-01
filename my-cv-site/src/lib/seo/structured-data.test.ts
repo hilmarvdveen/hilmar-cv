@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { SEOFactory } from "./factory";
-import { AVAILABILITY } from "./constants/meta-constants";
+import { QUALIFICATIONS } from "./constants/meta-constants";
 import type { Locale } from "./types/seo-types";
 
 const LOCALES: Locale[] = ["en", "nl"];
@@ -202,6 +202,18 @@ describe("structured data (JSON-LD) per page", () => {
     }
   });
 
+  it("only the free intro call carries an availability", () => {
+    for (const locale of LOCALES) {
+      const offers = Object.values(pagesFor(locale)).flatMap((raw) => collectByType(JSON.parse(raw), "Offer"));
+      const freeOffers = offers.filter((offer) => offer.price === "0");
+      const paidOffers = offers.filter((offer) => offer.price !== "0");
+      expect(freeOffers.length).toBeGreaterThan(0);
+      expect(paidOffers.length).toBeGreaterThan(0);
+      for (const offer of freeOffers) expect(offer.availability).toBe("https://schema.org/InStock");
+      for (const offer of paidOffers) expect(offer).not.toHaveProperty("availability");
+    }
+  });
+
   it("carries no datePublished and no dateModified on pages that declare neither", () => {
     for (const locale of LOCALES) {
       for (const [name, raw] of Object.entries(pagesFor(locale))) {
@@ -325,12 +337,13 @@ describe("structured data (JSON-LD) per page", () => {
     }
   });
 
-  it("the Person description speaks the page language and ends on the availability statement", () => {
+  it("the Person description speaks the page language and ends on the education", () => {
     for (const locale of LOCALES) {
       const person = JSON.parse(SEOFactory.about(locale).structuredData).find(
         (schema: { "@type": string }) => schema["@type"] === "Person"
       );
-      expect(person.description.endsWith(` ${AVAILABILITY.STATEMENT[locale]}.`)).toBe(true);
+      const education = locale === "nl" ? QUALIFICATIONS.EDUCATION_DUTCH : QUALIFICATIONS.EDUCATION;
+      expect(person.description.endsWith(` ${education}.`)).toBe(true);
       expect(person.description).not.toMatch(/freelance senior frontend engineer since/i);
       expect(person.description).toContain(locale === "nl" ? "werkt in de Randstad" : "working across the Randstad");
     }

@@ -4,22 +4,14 @@ import { HiringSection } from "./HiringSection";
 
 const facts = [
   {
-    label: "Availability",
-    value: "From 1 October 2026",
-    detail: "Earlier by arrangement",
-    highlight: true,
-  },
-  {
     label: "Location",
     value: "The Randstad, hybrid or remote",
     detail: "1 to 2 days on site is fine",
-    highlight: false,
   },
   {
     label: "Languages",
     value: "Dutch native, English fluent",
     detail: "",
-    highlight: false,
   },
 ];
 

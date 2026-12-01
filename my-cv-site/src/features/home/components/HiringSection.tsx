@@ -10,7 +10,6 @@ type HiringFact = {
   label: string;
   value: string;
   detail: string;
-  highlight: boolean;
   href?: string;
 };
 
@@ -51,12 +50,6 @@ export const HiringSection = () => {
                   {fact.label}
                 </p>
                 <p className="text-base font-bold text-textMain">
-                  {fact.highlight && (
-                    <span
-                      className="w-2 h-2 rounded-full bg-emerald-500 inline-block mr-2"
-                      aria-hidden="true"
-                    />
-                  )}
                   {fact.href ? (
                     <Link
                       href={fact.href}
