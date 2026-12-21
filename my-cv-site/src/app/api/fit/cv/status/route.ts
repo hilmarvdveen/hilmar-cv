@@ -12,6 +12,7 @@ import {
   agentBudget,
   getFitAgentConfiguration,
   requestTailoredCvStatus,
+  fitCheckPausedResponse,
 } from "@/lib/fit";
 import { getFitLinkSecret, readSignedFitRequest } from "@/lib/fit/resultLink";
 
@@ -19,6 +20,9 @@ export const runtime = "nodejs";
 export const maxDuration = 30;
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
+  const paused = fitCheckPausedResponse();
+  if (paused) return paused;
+
   try {
     if (!isAllowedOrigin(request)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });

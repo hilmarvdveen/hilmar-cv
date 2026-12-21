@@ -16,6 +16,7 @@ import {
   getFitAgentConfiguration,
   requestTailoredCv,
   tailoredCvFileName,
+  fitCheckPausedResponse,
 } from "@/lib/fit";
 import { getFitLinkSecret, readSignedFitRequest } from "@/lib/fit/resultLink";
 
@@ -39,6 +40,9 @@ const configurationError = (message: string) => {
 };
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
+  const paused = fitCheckPausedResponse();
+  if (paused) return paused;
+
   try {
     if (!isAllowedOrigin(request)) return forbidden();
 
@@ -76,6 +80,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 }
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
+  const paused = fitCheckPausedResponse();
+  if (paused) return paused;
+
   try {
     if (!isAllowedOrigin(request)) return forbidden();
 

@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { headers } from "next/headers";
+import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Sparkles } from "lucide-react";
 import { Breadcrumb } from "@/components/Breadcrumb";
@@ -13,7 +14,7 @@ import {
   FitReopenedResult,
   FIT_CHECK_HEADING_ID,
 } from "@/features/fit";
-import { sanitizeSessionId } from "@/lib/fit";
+import { isFitCheckEnabled, sanitizeSessionId } from "@/lib/fit";
 import { fitReopenState, getFitLinkSecret } from "@/lib/fit/resultLink";
 import { Link } from "@/i18n/navigation";
 import {
@@ -30,6 +31,8 @@ type Props = {
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  if (!isFitCheckEnabled()) notFound();
+
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "fit" });
   const title = t("meta.title");
@@ -44,6 +47,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function FitPage({ params, searchParams }: Props) {
+  if (!isFitCheckEnabled()) notFound();
+
   const { locale } = await params;
   const { result, key } = await searchParams;
   const t = await getTranslations({ locale, namespace: "fit" });

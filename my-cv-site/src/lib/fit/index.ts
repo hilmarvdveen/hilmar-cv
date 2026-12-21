@@ -103,3 +103,5 @@ export {
 } from "./analytics";
 
 export { buildSeedRecord, type SeedRecord, type SeedRecordInput } from "./seed";
+
+export { fitCheckPausedResponse, isFitCheckEnabled } from "./pause";

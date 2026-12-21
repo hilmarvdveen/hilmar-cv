@@ -107,7 +107,7 @@ The 4 cities: `amsterdam`, `utrecht`, `rotterdam`, `den-haag`.
 |---|---|---|---|---|---|---|
 | `/book` | `book/page.tsx` | `booking` | Microsoft Graph through `lib/graph/` | `SEOFactory.booking`, sitemap | `BOOKING_FLOW.md`, `MICROSOFT_GRAPH.md` | 1 |
 | `/contact` | `contact/page.tsx` | `contact`, `common` | Microsoft Graph through `lib/graph/` | `SEOFactory.contact`, sitemap | none | 1 |
-| `/fit` | `fit/page.tsx` | `fit`, `breadcrumb` | the fit agent through `lib/fit/agentClient.ts`, `data/ownWork.ts` | `fitPageSchema`, not in the sitemap | `FIT_CHECK.md` | 1 |
+| `/fit` | `fit/page.tsx` | `fit`, `breadcrumb` | the fit agent through `lib/fit/agentClient.ts`, `data/ownWork.ts` | `fitPageSchema`, not in the sitemap. Answers 404 unless `FIT_CHECK_ENABLED` is `true` | `FIT_CHECK.md` | 1 |
 
 ## Help, search and legal
 
@@ -145,14 +145,14 @@ The browser only calls these same-origin routes. The rule column names the
 | `/api/booking/health` | `api/booking/health/route.ts` | GET | Health of the booking chain | `api-security.md` |
 | `/api/booking/reminders` | `api/booking/reminders/route.ts` | GET | Cron, daily 07:00 | `api-security.md` |
 | `/api/booking/watch` | `api/booking/watch/route.ts` | GET | Cron, Monday 07:30 | `api-security.md` |
-| `/api/fit` | `api/fit/route.ts` | POST | Start a vacancy check | `api-security.md` |
-| `/api/fit/status` | `api/fit/status/route.ts` | GET | Poll a running check | `api-security.md` |
-| `/api/fit/result` | `api/fit/result/route.ts` | GET | Read a finished report | `api-security.md` |
-| `/api/fit/question` | `api/fit/question/route.ts` | POST | A follow-up question on a report | `api-security.md` |
-| `/api/fit/cv` | `api/fit/cv/route.ts` | GET, POST | The tailored CV from a check | `api-security.md` |
-| `/api/fit/cv/status` | `api/fit/cv/status/route.ts` | GET | Poll the tailored CV | `api-security.md` |
-| `/api/fit/cv-request` | `api/fit/cv-request/route.ts` | POST | Ask for the CV by mail | `api-security.md` |
-| `/api/fit/leads-digest` | `api/fit/leads-digest/route.ts` | GET | Cron, Monday 07:15 | `api-security.md` |
+| `/api/fit` | `api/fit/route.ts` | POST | Start a vacancy check. Answers 404 unless `FIT_CHECK_ENABLED` is `true` | `api-security.md` |
+| `/api/fit/status` | `api/fit/status/route.ts` | GET | Poll a running check. Answers 404 unless `FIT_CHECK_ENABLED` is `true` | `api-security.md` |
+| `/api/fit/result` | `api/fit/result/route.ts` | GET | Read a finished report. Answers 404 unless `FIT_CHECK_ENABLED` is `true` | `api-security.md` |
+| `/api/fit/question` | `api/fit/question/route.ts` | POST | A follow-up question on a report. Answers 404 unless `FIT_CHECK_ENABLED` is `true` | `api-security.md` |
+| `/api/fit/cv` | `api/fit/cv/route.ts` | GET, POST | The tailored CV from a check. Answers 404 unless `FIT_CHECK_ENABLED` is `true` | `api-security.md` |
+| `/api/fit/cv/status` | `api/fit/cv/status/route.ts` | GET | Poll the tailored CV. Answers 404 unless `FIT_CHECK_ENABLED` is `true` | `api-security.md` |
+| `/api/fit/cv-request` | `api/fit/cv-request/route.ts` | POST | Ask for the CV by mail. Answers 404 unless `FIT_CHECK_ENABLED` is `true` | `api-security.md` |
+| `/api/fit/leads-digest` | `api/fit/leads-digest/route.ts` | GET | Cron, Monday 07:15. Returns `{ sent: false, paused: true }` unless `FIT_CHECK_ENABLED` is `true` | `api-security.md` |
 
 The crons are set in `vercel.json`. The `lib/graph`, `lib/fit` and `lib/email` code these routes call loads `integrations.md`.
 

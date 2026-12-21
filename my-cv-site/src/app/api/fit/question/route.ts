@@ -16,6 +16,7 @@ import {
   requestFitAnswer,
   sanitizeFitAnswer,
   sanitizeSessionId,
+  fitCheckPausedResponse,
 } from "@/lib/fit";
 import { getTurnstileConfiguration, verifyTurnstileToken } from "@/lib/fit/turnstile";
 
@@ -32,6 +33,9 @@ type FitQuestionBody = {
 };
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
+  const paused = fitCheckPausedResponse();
+  if (paused) return paused;
+
   try {
     if (!isAllowedOrigin(request)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });

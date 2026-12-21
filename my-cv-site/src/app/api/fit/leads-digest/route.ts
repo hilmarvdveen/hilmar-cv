@@ -11,6 +11,7 @@ import {
   digestSinceDate,
   getFitAgentConfiguration,
   getFitLeadsToken,
+  isFitCheckEnabled,
   requestRecentLeads,
 } from "@/lib/fit";
 
@@ -20,6 +21,10 @@ export const maxDuration = 60;
 export async function GET(request: NextRequest): Promise<NextResponse> {
   if (!isAuthorizedCron(request)) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
+  if (!isFitCheckEnabled()) {
+    return NextResponse.json({ sent: false, paused: true });
   }
 
   const limited = enforceRateLimit(request, "read");

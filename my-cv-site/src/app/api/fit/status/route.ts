@@ -11,6 +11,7 @@ import {
   agentBudget,
   getFitAgentConfiguration,
   requestFitJobStatus,
+  fitCheckPausedResponse,
 } from "@/lib/fit";
 import { FIT_JOB_STATUS_BUDGET_MILLISECONDS, sanitizeJobId } from "@/lib/fit/job";
 
@@ -18,6 +19,9 @@ export const runtime = "nodejs";
 export const maxDuration = 15;
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
+  const paused = fitCheckPausedResponse();
+  if (paused) return paused;
+
   try {
     if (!isAllowedOrigin(request)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });

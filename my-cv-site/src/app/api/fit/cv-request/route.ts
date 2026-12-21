@@ -28,6 +28,7 @@ import {
   type FitAgentConfiguration,
   type FitLocale,
   type VacancyLeadRecord,
+  fitCheckPausedResponse,
 } from "@/lib/fit";
 import { fitResultUrl, getFitLinkSecret, signSession } from "@/lib/fit/resultLink";
 import { getTurnstileConfiguration, verifyTurnstileToken } from "@/lib/fit/turnstile";
@@ -104,6 +105,9 @@ async function readLeadRecord(
 }
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
+  const paused = fitCheckPausedResponse();
+  if (paused) return paused;
+
   try {
     if (!isAllowedOrigin(request)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });

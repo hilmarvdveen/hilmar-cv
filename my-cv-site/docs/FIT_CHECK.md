@@ -738,6 +738,36 @@ CV is offered only when at least one requirement is in the record or partly, and
 the three verdict figures carry the verdict's own colour, so the not yet count
 no longer reads as a win.
 
+## Paused since 21 December 2026
+
+The owner paused the agent's database and its two Azure revisions on 21 December
+2026. Every call to the agent answers 404 since. One switch on the site matches
+it, the environment variable `FIT_CHECK_ENABLED`. Only the exact value `true`
+enables the fit check. Unset or anything else means paused, so a fresh deploy is
+paused without a change in Vercel.
+
+While paused:
+
+- `/nl/fit` and `/en/fit` answer HTTP 404 with the site's normal not found page,
+  with or without the `result` and `key` parameters. `generateMetadata` and the
+  page both call `notFound()` before they read anything.
+- `POST /api/fit`, `GET /api/fit/status`, `GET /api/fit/result`,
+  `POST /api/fit/question`, `GET` and `POST /api/fit/cv`,
+  `GET /api/fit/cv/status` and `POST /api/fit/cv-request` answer
+  `{ "error": "Not found" }` with status 404 as their first statement. The origin
+  check, the rate limit, the body and the agent are never reached.
+- `GET /api/fit/leads-digest` keeps its cron check first, so an unauthorised
+  caller still gets its 404. An authorised call returns 200 with
+  `{ "sent": false, "paused": true }` and touches neither the agent, Graph nor
+  the rate limiter.
+
+The helper is `src/lib/fit/pause.ts` (`isFitCheckEnabled`, `fitCheckPausedResponse`).
+This replaces the decision of 23 September 2026 that the page stays reachable by
+direct link, for as long as the pause lasts.
+
+To bring it back: restore the agent first (database, then both Azure revisions),
+then set `FIT_CHECK_ENABLED` to `true` in Vercel and redeploy.
+
 ## Glitch log
 
 - 16 September 2026, the review board round on this page (P5 designer, P7 sales
