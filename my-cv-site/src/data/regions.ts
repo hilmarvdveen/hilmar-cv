@@ -17,6 +17,8 @@ export type Region = {
 
 export const REGION_PATH = "freelance-frontend-developer";
 
+export const PROVINCE_SECTION_ID = "region-province";
+
 const cityTerms = (city: string, dutchCity: string) => [
   `freelance frontend developer ${city}`,
   `frontend developer ${city} inhuren`,
@@ -131,3 +133,5 @@ export const engagementsOutsideRegions = (): WorkEntry[] => {
 
 export const regionPath = (region?: Region): string =>
   region ? `/${REGION_PATH}/${region.id}` : `/${REGION_PATH}`;
+
+export const provincePath = `${regionPath()}#${PROVINCE_SECTION_ID}`;

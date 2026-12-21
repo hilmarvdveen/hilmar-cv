@@ -53,6 +53,7 @@ describe("RegionHub", () => {
     expect(cityLinks.map((link) => link.getAttribute("href"))).toEqual(REGIONS.map((region) => `/freelance-frontend-developer/${region.id}`));
     expect(screen.getByText("amsterdam.hubLine:4")).toBeInTheDocument();
     expect(screen.getByText(`hub.restBody:${REGIONS.length},Noord-Holland`)).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "hub.provinceTitle:Noord-Holland" })).toHaveAttribute("id", "region-province");
     const province = within(screen.getByRole("region", { name: "hub.provinceTitle:Noord-Holland" }));
     expect(province.getByText(/hub\.provinceBody:4,12/)).toBeInTheDocument();
     expect(province.getByRole("link", { name: "randstad.company" })).toHaveAttribute("href", "/experience/randstad");

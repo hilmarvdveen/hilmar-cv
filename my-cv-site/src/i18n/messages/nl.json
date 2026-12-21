@@ -2655,6 +2655,7 @@
         "cta": {
             "title": "Loopt jullie team hier ook tegenaan?",
             "text": "Ik werk als freelance senior frontend engineer aan precies dit soort vraagstukken. Vertel wat er bij jullie speelt, dan hoor je of ik daarbij de juiste persoon ben.",
+            "service": "Bekijk de dienst {service}",
             "button": "Plan een gesprek van 30 minuten"
         },
         "breadcrumbLabel": "Kruimelpad",

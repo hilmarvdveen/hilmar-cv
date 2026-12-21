@@ -8,7 +8,7 @@ import { SectionTitle } from "@/components/SectionTitle";
 import { Button } from "@/components/Button";
 import { Link } from "@/i18n/navigation";
 import type { WorkEntry } from "@/data/workHistory";
-import { regionPath, type Region } from "@/data/regions";
+import { PROVINCE_SECTION_ID, regionPath, type Region } from "@/data/regions";
 import { CompactEngagementCard } from "@/features/experience/components/CompactEngagementCard";
 
 type RegionHubProps = {
@@ -111,7 +111,7 @@ export const RegionHub = ({
         </Container>
       </Section>
 
-      <Section background="white" aria-labelledby="region-province-heading">
+      <Section id={PROVINCE_SECTION_ID} background="white" aria-labelledby="region-province-heading">
         <Container width="narrow">
           <SectionTitle
             id="region-province-heading"

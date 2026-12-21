@@ -89,6 +89,19 @@ describe("ExperienceDetail", () => {
     expect(links).toHaveLength(workHistory.length - 3);
   });
 
+  it("links an engagement in the home province to the province section of the region overview", () => {
+    render(<ExperienceDetail entry={second} province="Noord-Holland" />);
+    expect(screen.getByRole("link", { name: "hub.provinceTitle" })).toHaveAttribute(
+      "href",
+      "/freelance-frontend-developer#region-province"
+    );
+  });
+
+  it("leaves the province link out for an engagement elsewhere", () => {
+    render(<ExperienceDetail entry={second} />);
+    expect(screen.queryByRole("link", { name: "hub.provinceTitle" })).toBeNull();
+  });
+
   it("omits the neighbours at the ends and the lists when an entry has none", () => {
     const bare = { ...first, id: "empty", tech: [] };
     render(<ExperienceDetail entry={bare} />);

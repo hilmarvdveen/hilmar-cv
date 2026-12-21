@@ -41,6 +41,8 @@ const labels: BlogLabels = {
 const post: BlogPost = {
   slug: "demo-post",
   category: "architecture",
+  track: "frontend",
+  service: "frontend",
   publishedDate: "2026-06-10",
   readingTimeMin: 7,
   title: { en: "Title EN", nl: "Titel NL" },
@@ -74,6 +76,7 @@ describe("BlogArticle", () => {
     expect(
       screen.getByRole("link", { name: "Get in touch" })
     ).toHaveAttribute("href", "/book");
+    expect(screen.getByRole("link", { name: "cta.service" })).toHaveAttribute("href", "/services/frontend");
   });
 
   it("renders the Dutch title when the locale is nl", () => {

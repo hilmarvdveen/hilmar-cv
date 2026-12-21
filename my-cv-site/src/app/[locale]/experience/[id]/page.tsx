@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { workHistory } from "@/data/workHistory";
 import { ExperienceDetail, ExperienceClose } from "@/features/experience";
+import { engagementsInProvince, homeProvince } from "@/features/about";
 import { PageHero } from "@/components/PageHero";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { Button } from "@/components/Button";
@@ -13,6 +14,8 @@ import { experienceDetailSchema } from "@/lib/seo/experienceSchema";
 type Props = {
   params: Promise<{ locale: string; id: string }>;
 };
+
+const provinceEngagements = engagementsInProvince(homeProvince);
 
 const findEntryIndex = (id: string) => workHistory.findIndex((entry) => entry.id === id);
 
@@ -75,6 +78,7 @@ export default async function ExperienceDetailPage({ params }: Props) {
         previous={workHistory[index - 1]}
         next={workHistory[index + 1]}
         others={workHistory.filter((other) => other.id !== id)}
+        province={provinceEngagements.includes(entry) ? homeProvince : undefined}
       />
       <ExperienceClose description={work(`${id}.close`)} />
     </>

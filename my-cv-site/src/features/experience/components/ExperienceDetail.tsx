@@ -1,5 +1,5 @@
 import { useLocale, useTranslations } from "next-intl";
-import { regionForCity, regionPath } from "@/data/regions";
+import { provincePath, regionForCity, regionPath } from "@/data/regions";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Section } from "@/components/Section";
@@ -14,6 +14,7 @@ type ExperienceDetailProps = {
   previous?: WorkEntry;
   next?: WorkEntry;
   others?: WorkEntry[];
+  province?: string;
 };
 
 const OTHERS_HEADING_ID = "experience-others-heading";
@@ -22,12 +23,16 @@ const DELIVERED_HEADING_ID = "experience-delivered-heading";
 const TECHNOLOGY_HEADING_ID = "experience-technology-heading";
 const FACTS_HEADING_ID = "experience-facts-heading";
 
+const factLinkClass =
+  "inline-flex min-h-6 items-center rounded-sm underline underline-offset-4 hover:text-primary focus-ring";
+
 const neighbourLinkClass =
   "inline-flex min-h-6 items-center gap-2 rounded-md text-base font-semibold text-primary underline-offset-4 hover:underline focus-ring";
 
-export const ExperienceDetail = ({ entry, previous, next, others = [] }: ExperienceDetailProps) => {
+export const ExperienceDetail = ({ entry, previous, next, others = [], province }: ExperienceDetailProps) => {
   const t = useTranslations("work");
   const page = useTranslations("experiencePage");
+  const regions = useTranslations("regions");
   const locale = useLocale();
   const bodyParagraphs =
     (t.raw(`${entry.id}.body`) as BodyParagraph[] | undefined) ?? [];
@@ -91,7 +96,7 @@ export const ExperienceDetail = ({ entry, previous, next, others = [] }: Experie
                     {fact.href ? (
                       <Link
                         href={fact.href}
-                        className="inline-flex min-h-6 items-center rounded-sm underline underline-offset-4 hover:text-primary focus-ring"
+                        className={factLinkClass}
                         data-placement="experience-detail-location"
                       >
                         {fact.value}
@@ -103,6 +108,15 @@ export const ExperienceDetail = ({ entry, previous, next, others = [] }: Experie
                 </div>
               ))}
             </dl>
+            {province && (
+              <Link
+                href={provincePath}
+                className={`${factLinkClass} mt-4 text-sm font-medium text-textMain`}
+                data-placement="experience-detail-province"
+              >
+                {regions("hub.provinceTitle", { province })}
+              </Link>
+            )}
           </div>
         </div>
 

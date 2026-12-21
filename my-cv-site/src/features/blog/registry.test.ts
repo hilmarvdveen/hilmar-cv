@@ -37,6 +37,13 @@ describe("blog registry", () => {
     expect(BLOG_POSTS[0].featured).toBe(true);
   });
 
+  it("pairs the post a service page links to with a service that fits its subject", () => {
+    expect(getPostBySlug("wcag-aa-in-the-component")?.service).toBe("designSystems");
+    expect(getPostBySlug("rxjs-versus-signals-in-angular")?.service).toBe("consulting");
+    expect(getPostBySlug("building-an-api-in-csharp")?.service).toBe("fullstack");
+    expect(getPostBySlug("reversible-cut-over-legacy-to-new")?.service).toBe("frontend");
+  });
+
   it("registers the smart energy steering post on the fullstack track", () => {
     expect(getPostBySlug("smart-energy-steering-architecture")?.track).toBe("fullstack");
   });

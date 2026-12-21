@@ -235,6 +235,16 @@ The hub `Service` lists the province as an `AdministrativeArea` beside the
 four cities, and the site-wide service area names it too. There is no page
 of its own for the province: it would lead to the same place as the hub.
 
+### Links from the engagement pages and the posts (21 December 2026)
+
+An engagement in the home province links from its facts card to the province
+section of the hub, on top of the city link in the location row. The page
+derives it from `engagementsInProvince`. Every post names one service in
+`registry.ts` (`service`), and the closing band links to that service page
+beside the booking button. A post follows its track, except where a service
+describes the same subject: the cut-over post goes to frontend, the
+accessibility post to design systems and the RxJS post to consulting.
+
 ## Declared modification dates (9 September 2026)
 
 `dateModified` is emitted only where a page or a post declares a real

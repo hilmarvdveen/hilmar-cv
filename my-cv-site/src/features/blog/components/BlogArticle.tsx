@@ -17,6 +17,7 @@ import type { BlogPost, BlogLabels } from "../types";
 import { formatDate } from "../format";
 import { PostNeighbours } from "./PostNeighbours";
 import type { PostNeighbour } from "./PostNeighbours";
+import { PostServiceLink } from "./PostServiceLink";
 
 type BlogArticleProps = {
   post: BlogPost;
@@ -112,10 +113,13 @@ export function BlogArticle({ post, locale, labels, previous, next }: BlogArticl
             {labels.ctaTitle}
           </h2>
           <p className="mt-2 max-w-xl text-slate-300">{labels.ctaText}</p>
-          <Button href="/book" variant="primary" size="md" className="mt-5" data-placement="blog-article-close">
-            {labels.ctaButton}
-            <ArrowRight className="h-4 w-4" />
-          </Button>
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <Button href="/book" variant="primary" size="md" data-placement="blog-article-close">
+              {labels.ctaButton}
+              <ArrowRight className="h-4 w-4" />
+            </Button>
+            <PostServiceLink locale={locale} service={post.service} />
+          </div>
 
           <div>
             <Link

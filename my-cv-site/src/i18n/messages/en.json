@@ -2655,6 +2655,7 @@
         "cta": {
             "title": "Does your team run into this too?",
             "text": "I work on exactly these questions as a freelance senior frontend engineer. Tell me what is going on at your end and I will tell you whether I am the right person for it.",
+            "service": "See the {service} service",
             "button": "Book a 30-minute call"
         },
         "breadcrumbLabel": "Breadcrumb",

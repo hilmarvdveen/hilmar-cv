@@ -14,6 +14,8 @@ export type LocalizedText = Record<Locale, string>;
 
 export type BlogTrack = "frontend" | "backend" | "fullstack";
 
+export type BlogService = "frontend" | "fullstack" | "designSystems" | "consulting";
+
 export type BlogPostMeta = {
   slug: string;
   category: BlogCategory;
@@ -30,6 +32,7 @@ export type BlogPostMeta = {
 
 export type BlogPost = BlogPostMeta & {
   track: BlogTrack;
+  service: BlogService;
   Body: ComponentType<{ locale: Locale }>;
 };
 
