@@ -2473,7 +2473,6 @@
     },
     "booking": {
         "hero": {
-            "badge": "How most engagements start",
             "title": "Book a 30-minute call",
             "description": "Tell me what has to change and what it runs on today, and you leave with a scope.",
             "facts": [

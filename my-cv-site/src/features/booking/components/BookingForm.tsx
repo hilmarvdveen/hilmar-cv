@@ -210,13 +210,15 @@ export const BookingForm = () => {
   }, [status, details.date, dateIsLoadable, cachedSlots, loadSlots]);
 
   useEffect(() => {
-    if (slotsStatus !== "ready" || !details.time) return;
+    if (status === "submitted" || slotsStatus !== "ready" || !details.time) return;
     if (!slots.some((slot) => slot.value === details.time)) updateDetail("time", "");
-  }, [slotsStatus, slots, details.time, updateDetail]);
+  }, [status, slotsStatus, slots, details.time, updateDetail]);
 
   useEffect(() => {
-    if (!details.time && step !== 1) goToStep(1);
-  }, [details.time, step, goToStep]);
+    if (details.time || step === 1) return;
+    setSubmitError(null);
+    goToStep(1);
+  }, [details.time, step, goToStep, setSubmitError]);
 
   useEffect(() => {
     trackBookingEvent("booking_step_view", { step });
@@ -703,6 +705,7 @@ export const BookingForm = () => {
         <ConfirmRow
           label={t("flow.confirm.when")}
           editLabel={t("flow.confirm.edit")}
+          disabled={status === "submitting"}
           onEdit={() => moveToStep(1)}
         >
           {formatLongDate(details.date, locale)}, {formatSlotTime(details.time)}
@@ -710,6 +713,7 @@ export const BookingForm = () => {
         <ConfirmRow
           label={t("flow.confirm.who")}
           editLabel={t("flow.confirm.edit")}
+          disabled={status === "submitting"}
           onEdit={() => moveToStep(2)}
         >
           {details.name.trim()}
@@ -719,6 +723,7 @@ export const BookingForm = () => {
         <ConfirmRow
           label={t("flow.confirm.topic")}
           editLabel={t("flow.confirm.edit")}
+          disabled={status === "submitting"}
           onEdit={() => moveToStep(2)}
         >
           {details.topic.trim() || (
@@ -880,11 +885,12 @@ const Field = ({ id, label, optional = false, error = "", children }: FieldProps
 type ConfirmRowProps = {
   label: string;
   editLabel: string;
+  disabled: boolean;
   onEdit: () => void;
   children: ReactNode;
 };
 
-const ConfirmRow = ({ label, editLabel, onEdit, children }: ConfirmRowProps) => (
+const ConfirmRow = ({ label, editLabel, disabled, onEdit, children }: ConfirmRowProps) => (
   <div className="flex items-start justify-between gap-4 py-4 first:pt-0 last:pb-0">
     <div className="min-w-0">
       <dt className="text-xs font-semibold uppercase tracking-wider text-gray-500">{label}</dt>
@@ -893,7 +899,8 @@ const ConfirmRow = ({ label, editLabel, onEdit, children }: ConfirmRowProps) => 
     <button
       type="button"
       onClick={onEdit}
-      className="-mx-2 -my-2 flex-shrink-0 rounded px-2 py-2 text-sm font-semibold text-primary underline underline-offset-4 focus-ring"
+      disabled={disabled}
+      className="-mx-2 -my-2 flex-shrink-0 rounded px-2 py-2 text-sm font-semibold text-primary underline underline-offset-4 focus-ring disabled:opacity-50"
       aria-label={`${editLabel}: ${label}`}
     >
       {editLabel}

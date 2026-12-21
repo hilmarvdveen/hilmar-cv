@@ -16,6 +16,11 @@ lands on the same grid without rediscovering the reasoning.
   plain `pt-8` like everything else.
 - `html { scroll-padding-top: var(--header-height) }` makes anchor jumps and
   `scrollIntoView` land below the header.
+- `<html>` carries `data-scroll-behavior="smooth"`. Smooth scrolling is meant
+  for anchors on the same page. Since Next.js 16 the router only switches it
+  off during a page change when this attribute is present. Without it a new
+  page opened at the old scroll position and slid to the top, and a touch or
+  a wheel turn during the slide left the visitor near the bottom.
 - Anything sticky pins at `top-[var(--header-height)]`.
 
 Why measured instead of a constant: the header height differs per breakpoint
@@ -50,12 +55,12 @@ scale so a new page never hand rolls its own hero markup:
 
 `ServicesHero`, `ProjectsHero`, `ContactHero` and `AboutPageContent` all
 compose `PageHero`. The booking page is the one documented exception. It is
-a task page, so its hero shrinks to a title band on phones to keep the day
-picker in the first screen. Four overrides apply there and nowhere else:
+a task page, so its hero is a title band that keeps the day picker in the
+first screen. Four overrides apply there and nowhere else:
 
-- Vertical padding steps down to `py-5 sm:py-12 lg:py-14`.
-- The heading drops to `text-lg` below `sm` and takes `text-display` from `sm` up.
-- The badge is hidden below `sm`.
+- Vertical padding steps down to `py-5 sm:py-6`.
+- The heading drops to `text-lg` below `sm` and takes `text-section-title` from `sm` up.
+- There is no badge, and the facts sit beside the title from `lg`.
 - The description is hidden below `sm`.
 
 `BOOKING_FLOW.md` has the full layout budget for the booking page.

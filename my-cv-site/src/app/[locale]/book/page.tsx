@@ -34,23 +34,22 @@ export default async function BookPage({ params }: Props) {
       <Section
         background="navy"
         padding="default"
-        className="py-5 sm:py-12 lg:py-14"
+        className="py-5 sm:py-6"
         aria-labelledby="book-heading"
       >
-        <Container>
-          <p className="hidden text-xs font-bold uppercase tracking-widest text-emerald-300 sm:block">
-            {t("hero.badge")}
-          </p>
-          <h1
-            id="book-heading"
-            className="text-lg font-extrabold tracking-tight text-white text-balance sm:mt-3 sm:text-display"
-          >
-            {t("hero.title")}
-          </h1>
-          <p className="mt-4 hidden max-w-2xl text-lg leading-relaxed text-slate-300 sm:block">
-            {t("hero.description")}
-          </p>
-          <ul className="mt-6 hidden flex-wrap gap-2 sm:flex">
+        <Container className="lg:flex lg:items-center lg:justify-between lg:gap-10">
+          <div>
+            <h1
+              id="book-heading"
+              className="text-lg font-extrabold tracking-tight text-white text-balance sm:text-section-title"
+            >
+              {t("hero.title")}
+            </h1>
+            <p className="mt-1 hidden text-base leading-relaxed text-slate-300 sm:block">
+              {t("hero.description")}
+            </p>
+          </div>
+          <ul className="mt-4 hidden flex-shrink-0 flex-wrap gap-2 sm:flex lg:mt-0">
             {facts.map((fact) => (
               <li
                 key={fact}
@@ -66,7 +65,7 @@ export default async function BookPage({ params }: Props) {
       <Section
         background="light"
         padding="compact"
-        className="pt-6 sm:pt-10"
+        className="pt-6"
         id="booking-form"
         aria-labelledby="booking-step-heading"
       >

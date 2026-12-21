@@ -371,6 +371,21 @@ describe("BookingForm: confirm", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
+  it("locks the change links while the booking is being sent", async () => {
+    const fetchMock = installFetch();
+    const user = userEvent.setup();
+    renderForm();
+    await pickFirstSlotAndContinue(user);
+    await fillDetailsAndContinue(user);
+    fetchMock.mockImplementation(() => new Promise(() => {}));
+
+    await user.click(confirmButton());
+
+    for (const change of screen.getAllByRole("button", { name: /flow\.confirm\.edit/ })) {
+      expect(change).toBeDisabled();
+    }
+  });
+
   it("lets the visitor change the moment from the summary", async () => {
     installFetch();
     const user = userEvent.setup();

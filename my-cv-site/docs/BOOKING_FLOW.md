@@ -75,10 +75,12 @@ decisions together. The new flow asks for two.
 The page exists to pick a moment, so the day strip and the first rows of
 times must be visible without scrolling on every viewport. This is a
 deliberate exception to the shared hero scale in `LAYOUT.md`: on phones the
-navy hero collapses to a title band (H1 at `text-lg`, `py-5`, badge and
-description hidden below `sm`) because both facts repeat in the aside under
-the form. On desktop the hero keeps `py-14` at `lg`, the ten working days sit
-on one row (`lg:grid-cols-10`) and the time grid runs six across
+navy hero collapses to a title band (H1 at `text-lg`, `py-5`, description
+hidden below `sm`) because both facts repeat in the aside under the form.
+Since 21 December 2026 it is a band on every width: H1 at
+`text-section-title` and `py-6` from `sm`, the facts beside the title from
+`lg`, no badge. The full hero pushed the calendar half off a laptop screen.
+The ten working days sit on one row (`lg:grid-cols-10`) and the time grid runs six across
 (`lg:grid-cols-6`) so two rows of times fit under the days on a 900px
 window. The "another date" control shares the row with the day label instead
 of taking a row of its own.
@@ -118,8 +120,8 @@ button and no picker.)
   viewport bottom as before.
 - Scroll targets inside the form (step header, heading, time group) use
   `scroll-mt-4`, except the step heading, which uses `scroll-mt-8` so the
-  step label above it stays clear of the header. The root already carries `scroll-padding-top` for the
-  header, and the two add up (see `LAYOUT.md`). With `scroll-mt-28` a step
+  step label above it stays clear of the header. The root already carries
+  `scroll-padding-top` for the header, and the two add up (see `LAYOUT.md`). With `scroll-mt-28` a step
   change landed the heading 177px down and left a phone 425px for four
   fields.
 - Since 9 September 2026 the booking buttons follow the site rule of 44px

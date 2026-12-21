@@ -103,6 +103,7 @@ export default async function LocaleLayout({ children, params }: Props) {
     <html
       lang={locale}
       className={`${inter.variable} font-sans h-full`}
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
       <head>
