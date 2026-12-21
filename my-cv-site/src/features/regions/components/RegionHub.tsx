@@ -1,4 +1,5 @@
-import { useTranslations } from "next-intl";
+import { Fragment } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight } from "lucide-react";
 import { Section } from "@/components/Section";
 import { Container } from "@/components/Container";
@@ -13,27 +14,68 @@ import { CompactEngagementCard } from "@/features/experience/components/CompactE
 type RegionHubProps = {
   regions: Region[];
   engagementCounts: Record<string, number>;
-  outside: WorkEntry[];
   province: string;
-  provinceCount: number;
+  provinceEngagements: WorkEntry[];
+  provinceEngagementsWithCityPage: WorkEntry[];
+  outside: WorkEntry[];
   totalEngagements: number;
 };
 
 const linkClass =
   "inline-flex min-h-6 items-center gap-1 rounded-md text-base font-semibold text-primary underline-offset-4 hover:underline focus-ring";
 
+const inlineLinkClass =
+  "rounded-md font-semibold text-primary underline underline-offset-4 focus-ring";
+
 export const RegionHub = ({
   regions,
   engagementCounts,
-  outside,
   province,
-  provinceCount,
+  provinceEngagements,
+  provinceEngagementsWithCityPage,
+  outside,
   totalEngagements,
 }: RegionHubProps) => {
+  const locale = useLocale();
   const t = useTranslations("regions");
   const work = useTranslations("work");
   const home = useTranslations("home");
   const common = useTranslations("common");
+
+  const renderCards = (entries: WorkEntry[]) => (
+    <div className="grid grid-cols-1 gap-4">
+      {entries.map((entry) => {
+        const company = work(`${entry.id}.company`);
+        return (
+          <CompactEngagementCard
+            key={entry.id}
+            id={entry.id}
+            logo={entry.logo}
+            logoAlt={common("images.companyLogoAlt", { company: entry.company })}
+            company={company}
+            metaLine={work(`${entry.id}.location`)}
+            summary={work(`${entry.id}.summary`)}
+            readMoreLabel={work("readMore", { company })}
+          />
+        );
+      })}
+    </div>
+  );
+
+  const renderClientLinks = () =>
+    new Intl.ListFormat(locale, { type: "conjunction" })
+      .formatToParts(provinceEngagementsWithCityPage.map((entry) => entry.id))
+      .map((part, index) => (
+        <Fragment key={index}>
+          {part.type === "element" ? (
+            <Link href={`/experience/${part.value}`} className={inlineLinkClass}>
+              {work(`${part.value}.company`)}
+            </Link>
+          ) : (
+            part.value
+          )}
+        </Fragment>
+      ));
 
   return (
     <>
@@ -42,7 +84,7 @@ export const RegionHub = ({
           <SectionTitle id="region-base-heading" title={t("hub.baseTitle")} />
           <Card variant="quiet">
             <p className="text-lg leading-relaxed text-textMain">
-              {t("hub.baseBody", { province, count: provinceCount, total: totalEngagements })}
+              {t("hub.baseBody", { province })}
             </p>
             <p className="mt-3 text-base leading-relaxed text-gray-600">{t("hub.baseRhythm")}</p>
           </Card>
@@ -69,34 +111,34 @@ export const RegionHub = ({
         </Container>
       </Section>
 
-      <Section background="white" aria-labelledby="region-rest-heading">
+      <Section background="white" aria-labelledby="region-province-heading">
+        <Container width="narrow">
+          <SectionTitle
+            id="region-province-heading"
+            title={t("hub.provinceTitle", { province })}
+            subtitle={t.rich("hub.provinceBody", {
+              province,
+              count: provinceEngagements.length + provinceEngagementsWithCityPage.length,
+              total: totalEngagements,
+              clients: renderClientLinks,
+            })}
+          />
+          {renderCards(provinceEngagements)}
+        </Container>
+      </Section>
+
+      <Section background="light" aria-labelledby="region-rest-heading">
         <Container width="narrow">
           <SectionTitle
             id="region-rest-heading"
             title={t("hub.restTitle")}
-            subtitle={t("hub.restBody", { count: regions.length })}
+            subtitle={t("hub.restBody", { count: regions.length, province })}
           />
-          <div className="grid grid-cols-1 gap-4">
-            {outside.map((entry) => {
-              const company = work(`${entry.id}.company`);
-              return (
-                <CompactEngagementCard
-                  key={entry.id}
-                  id={entry.id}
-                  logo={entry.logo}
-                  logoAlt={common("images.companyLogoAlt", { company: entry.company })}
-                  company={company}
-                  metaLine={work(`${entry.id}.location`)}
-                  summary={work(`${entry.id}.summary`)}
-                  readMoreLabel={work("readMore", { company })}
-                />
-              );
-            })}
-          </div>
+          {renderCards(outside)}
         </Container>
       </Section>
 
-      <Section background="light" aria-labelledby="region-remote-heading">
+      <Section background="white" aria-labelledby="region-remote-heading">
         <Container width="narrow">
           <SectionTitle id="region-remote-heading" title={t("hub.remoteTitle")} />
           <Card>

@@ -15,7 +15,7 @@ type SharedInput = {
 
 export type RegionPageSchemaInput = SharedInput & { city: RegionCity };
 
-export type RegionHubSchemaInput = SharedInput & { cities: RegionCity[] };
+export type RegionHubSchemaInput = SharedInput & { cities: RegionCity[]; province: string };
 
 const PRICE_RANGE = "€95-€125";
 const COUNTRY = "Netherlands";
@@ -25,6 +25,12 @@ const siteBase = () => BUSINESS_PROFILE.CONTACT.WEBSITE.replace(/\/+$/, "");
 const cityNode = (city: RegionCity) => ({
   "@type": "City",
   name: city.name,
+  containedInPlace: { "@type": "Country", name: COUNTRY },
+});
+
+const provinceNode = (name: string) => ({
+  "@type": "AdministrativeArea",
+  name,
   containedInPlace: { "@type": "Country", name: COUNTRY },
 });
 
@@ -97,6 +103,6 @@ export function regionHubSchema(input: RegionHubSchemaInput): string {
       { name: input.homeLabel, url: base },
       { name: input.hubLabel, url },
     ]),
-    service(input.locale, input.cities.map(cityNode)),
+    service(input.locale, [...input.cities.map(cityNode), provinceNode(input.province)]),
   ]);
 }

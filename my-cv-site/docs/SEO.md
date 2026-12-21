@@ -225,6 +225,16 @@ social card titles come from the `regions` namespace, and the entrances
 are the footer link, the homepage location fact, the map popup and the
 location row of every engagement page.
 
+### Noord-Holland on the hub (21 December 2026)
+
+The hub has a section on the province with the engagements there, and the
+count in its description. Both come from `netherlandsMapData.ts`, never from
+a typed number. The engagements in a city with its own page are named as
+links, the others get a card, and those cards left "the rest of the map".
+The hub `Service` lists the province as an `AdministrativeArea` beside the
+four cities, and the site-wide service area names it too. There is no page
+of its own for the province: it would lead to the same place as the hub.
+
 ## Declared modification dates (9 September 2026)
 
 `dateModified` is emitted only where a page or a post declares a real

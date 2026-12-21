@@ -41,6 +41,7 @@ describe("regionHubSchema", () => {
         ...shared,
         locale: "en",
         hubLabel: "Where I work",
+        province: "Noord-Holland",
         cities: [
           { id: "amsterdam", name: "Amsterdam" },
           { id: "den-haag", name: "The Hague" },
@@ -50,7 +51,12 @@ describe("regionHubSchema", () => {
     expect(parsed).toHaveLength(3);
     expect(parsed[0].inLanguage).toBe("en-US");
     expect(parsed[1].itemListElement).toHaveLength(2);
-    expect(parsed[2].areaServed.map((city: { name: string }) => city.name)).toEqual(["Amsterdam", "The Hague"]);
+    expect(parsed[2].areaServed.map((city: { name: string }) => city.name)).toEqual([
+      "Amsterdam",
+      "The Hague",
+      "Noord-Holland",
+    ]);
+    expect(parsed[2].areaServed[2]["@type"]).toBe("AdministrativeArea");
   });
 });
 
@@ -61,7 +67,7 @@ describe("region schema dates", () => {
       regionPageSchema({ ...shared, locale: "nl", city: { id: "utrecht", name: "Utrecht" } })
     );
     const hub = JSON.parse(
-      regionHubSchema({ ...shared, locale: "nl", cities: [{ id: "utrecht", name: "Utrecht" }] })
+      regionHubSchema({ ...shared, locale: "nl", province: "Noord-Holland", cities: [{ id: "utrecht", name: "Utrecht" }] })
     );
     expect(page[0].dateModified).toBeUndefined();
     expect(hub[0].dateModified).toBeUndefined();

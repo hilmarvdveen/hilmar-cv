@@ -17,12 +17,16 @@ type Props = {
 const formatCityList = (locale: string, names: string[]): string =>
   new Intl.ListFormat(locale, { type: "conjunction" }).format(names);
 
+const provinceEngagements = engagementsInProvince(homeProvince);
+const provinceFacts = { province: homeProvince, provinceCount: provinceEngagements.length };
+const withoutCityPage = engagementsOutsideRegions();
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "regions" });
   const title = t("hub.title");
   const cities = formatCityList(locale, REGIONS.map((region) => t(`${region.id}.name`)));
-  const description = t("hub.description", { cities });
+  const description = t("hub.description", { cities, ...provinceFacts });
   return {
     title,
     description,
@@ -41,10 +45,11 @@ export default async function RegionHubPage({ params }: Props) {
   const structuredData = regionHubSchema({
     locale: locale === "en" ? "en" : "nl",
     title: t("hub.title"),
-    description: t("hub.description", { cities }),
+    description: t("hub.description", { cities, ...provinceFacts }),
     homeLabel: breadcrumb("home"),
     hubLabel: breadcrumb("regions"),
     hubPath: regionPath(),
+    province: homeProvince,
     cities: REGIONS.map((region) => ({ id: region.id, name: t(`${region.id}.name`) })),
   });
 
@@ -65,9 +70,10 @@ export default async function RegionHubPage({ params }: Props) {
       <RegionHub
         regions={REGIONS}
         engagementCounts={engagementCounts}
-        outside={engagementsOutsideRegions()}
         province={homeProvince}
-        provinceCount={engagementsInProvince(homeProvince).length}
+        provinceEngagements={provinceEngagements.filter((entry) => withoutCityPage.includes(entry))}
+        provinceEngagementsWithCityPage={provinceEngagements.filter((entry) => !withoutCityPage.includes(entry))}
+        outside={withoutCityPage.filter((entry) => !provinceEngagements.includes(entry))}
         totalEngagements={workHistory.length}
       />
     </>

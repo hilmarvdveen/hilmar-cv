@@ -1,9 +1,10 @@
+import type { ReactNode } from "react";
 import { mergeClasses } from "@/lib/mergeClasses";
 
 type SectionTitleProps = {
   title: string;
   eyebrow?: string;
-  subtitle?: string;
+  subtitle?: ReactNode;
   align?: "left" | "center";
   onDark?: boolean;
   id?: string;

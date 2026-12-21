@@ -245,7 +245,7 @@ export class SchemaGenerator {
   private serviceArea() {
     return {
       '@type': 'Place' as const,
-      name: `${BUSINESS_PROFILE.SERVICE_AREA.NAME} (${BUSINESS_PROFILE.SERVICE_AREA.CITIES.join(', ')}), ${BUSINESS_PROFILE.LOCATION.COUNTRY}`,
+      name: `${BUSINESS_PROFILE.SERVICE_AREA.NAME} (${BUSINESS_PROFILE.SERVICE_AREA.CITIES.join(', ')}) and ${BUSINESS_PROFILE.SERVICE_AREA.PROVINCE}, ${BUSINESS_PROFILE.LOCATION.COUNTRY}`,
       address: {
         '@type': 'PostalAddress' as const,
         addressLocality: BUSINESS_PROFILE.LOCATION.CITY,

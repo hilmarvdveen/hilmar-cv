@@ -28,6 +28,7 @@ export const BUSINESS_PROFILE = {
     NAME: 'Randstad',
     CITIES: ['Amsterdam', 'Utrecht', 'Rotterdam', 'Den Haag'],
     CITIES_ENGLISH: ['Amsterdam', 'Utrecht', 'Rotterdam', 'The Hague'],
+    PROVINCE: 'Noord-Holland',
   },
   CONTACT: {
     EMAIL: 'hilmar@hilmarvanderveen.com',
