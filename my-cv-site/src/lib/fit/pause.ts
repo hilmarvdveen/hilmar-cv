@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import type { NextResponse } from "next/server";
+import { publicErrorResponse } from "@/lib/security";
 
 export function isFitCheckEnabled(): boolean {
   return process.env.FIT_CHECK_ENABLED === "true";
@@ -6,5 +7,5 @@ export function isFitCheckEnabled(): boolean {
 
 export function fitCheckPausedResponse(): NextResponse | null {
   if (isFitCheckEnabled()) return null;
-  return NextResponse.json({ error: "Not found" }, { status: 404 });
+  return publicErrorResponse("notFound");
 }

@@ -14,7 +14,8 @@ import {
   enforceRateLimit,
   rejectAutomatedSubmission,
   validateFields,
-  serverErrorResponse,
+  publicErrorResponse,
+  readJsonObject,
   LIMITS,
 } from "@/lib/security";
 import {
@@ -40,13 +41,14 @@ type BookingData = {
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     if (!isAllowedOrigin(request)) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return publicErrorResponse("forbidden");
     }
 
     const limited = enforceRateLimit(request, "email");
     if (limited) return limited;
 
-    const body = (await request.json()) as Partial<BookingData>;
+    const body = (await readJsonObject(request)) as Partial<BookingData> | null;
+    if (!body) return publicErrorResponse("invalidRequest");
     const { name, email, date, company, topic } = body;
     const locale: BookingEmailInput["locale"] = body.locale === "en" ? "en" : "nl";
 
@@ -61,21 +63,21 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       topic: { value: topic, maxLength: 1000 },
     });
     if (!validation.ok) {
-      return NextResponse.json({ error: validation.error }, { status: 400 });
+      return publicErrorResponse("invalidRequest");
     }
 
     const bookingDate = new Date(date as string);
     if (isNaN(bookingDate.getTime())) {
-      return NextResponse.json({ error: "Invalid date format" }, { status: 400 });
+      return publicErrorResponse("invalidRequest");
     }
     if (bookingDate < new Date()) {
-      return NextResponse.json({ error: "Booking date cannot be in the past", reason: "notBookable" }, { status: 400 });
+      return publicErrorResponse("invalidRequest", "notBookable");
     }
 
     const credentials = getGraphCredentials();
     if (!credentials) {
       console.error("Missing required environment variables for booking service");
-      return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
+      return publicErrorResponse("unavailable");
     }
 
     const accessToken = await getAccessToken(credentials);
@@ -88,7 +90,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return NextResponse.json({ reason: "slotTaken" }, { status: 409 });
     }
     if (refusal) {
-      return NextResponse.json({ error: "Not a bookable time", reason: "notBookable" }, { status: 400 });
+      return publicErrorResponse("invalidRequest", "notBookable");
     }
 
     const bookingInput: BookingEmailInput = {
@@ -145,6 +147,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ success: true, message: "Booking created successfully" });
   } catch (error: unknown) {
     console.error("Booking error:", error);
-    return serverErrorResponse(error);
+    return publicErrorResponse("unavailable");
   }
 }

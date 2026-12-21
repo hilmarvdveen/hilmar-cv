@@ -7,7 +7,8 @@ import {
   rejectAutomatedSubmission,
   validateFields,
   validateStringArray,
-  serverErrorResponse,
+  publicErrorResponse,
+  readJsonObject,
   escapeHtml,
   LIMITS,
 } from "@/lib/security";
@@ -31,13 +32,14 @@ type ContactFormRequest = {
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     if (!isAllowedOrigin(request)) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return publicErrorResponse("forbidden");
     }
 
     const limited = enforceRateLimit(request, "email");
     if (limited) return limited;
 
-    const body = (await request.json()) as Partial<ContactFormRequest>;
+    const body = (await readJsonObject(request)) as Partial<ContactFormRequest> | null;
+    if (!body) return publicErrorResponse("invalidRequest");
     const { name, email, message, company, start, interests } = body;
     const locale: EmailLocale = body.locale === "nl" ? "nl" : "en";
 
@@ -52,17 +54,17 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       start: { value: start, maxLength: LIMITS.start },
     });
     if (!validation.ok) {
-      return NextResponse.json({ error: validation.error }, { status: 400 });
+      return publicErrorResponse("invalidRequest");
     }
     const interestsCheck = validateStringArray(interests);
     if (!interestsCheck.ok) {
-      return NextResponse.json({ error: interestsCheck.error }, { status: 400 });
+      return publicErrorResponse("invalidRequest");
     }
 
     const credentials = getGraphCredentials();
     if (!credentials) {
       console.error("Missing required Microsoft Graph environment variables");
-      return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
+      return publicErrorResponse("unavailable");
     }
 
     const accessToken = await getAccessToken(credentials);
@@ -111,13 +113,13 @@ Tijdstempel: ${new Date().toLocaleString("nl-NL", { timeZone: "Europe/Amsterdam"
       subject: confirmation.subject,
       body: confirmation.html,
       isHtml: true,
-    });
+    }).catch(() => console.error("Contact message received, confirmation mail not sent"));
 
     console.log("Contact form submitted");
 
     return NextResponse.json({ success: true, message: "Message sent successfully" });
   } catch (error: unknown) {
     console.error("Contact form submission failed:", error);
-    return serverErrorResponse(error, "Failed to send message");
+    return publicErrorResponse("unavailable");
   }
 }

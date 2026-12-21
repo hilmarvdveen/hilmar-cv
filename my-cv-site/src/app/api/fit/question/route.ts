@@ -4,7 +4,8 @@ import {
   getClientIp,
   isAllowedOrigin,
   rejectAutomatedSubmission,
-  serverErrorResponse,
+  publicErrorResponse,
+  readJsonObject,
   tooManyRequestsResponse,
   validateFields,
 } from "@/lib/security";
@@ -38,13 +39,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   try {
     if (!isAllowedOrigin(request)) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return publicErrorResponse("forbidden");
     }
 
     const limited = enforceRateLimit(request, "fit");
     if (limited) return limited;
 
-    const body = (await request.json()) as Partial<FitQuestionBody>;
+    const body = (await readJsonObject(request)) as Partial<FitQuestionBody> | null;
+    if (!body) return publicErrorResponse("invalidRequest");
 
     const automated = rejectAutomatedSubmission("fit/question", body as Record<string, unknown>, Date.now());
     if (automated) return automated;
@@ -62,23 +64,17 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       },
     });
     if (!validation.ok) {
-      return NextResponse.json({ error: validation.error }, { status: 400 });
+      return publicErrorResponse("invalidRequest");
     }
 
     const question = (body.question as string).trim();
     if (question.length < FIT_LIMITS.questionMinimum) {
-      return NextResponse.json(
-        { error: 'Field "question" is shorter than the minimum length.' },
-        { status: 400 }
-      );
+      return publicErrorResponse("invalidRequest");
     }
 
     const sessionId = sanitizeSessionId(body.sessionId);
     if (!sessionId) {
-      return NextResponse.json(
-        { error: 'Field "sessionId" is not an allowed value.' },
-        { status: 400 }
-      );
+      return publicErrorResponse("invalidRequest");
     }
 
     const turnstile = getTurnstileConfiguration();
@@ -89,13 +85,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         clientAddress: getClientIp(request),
       }))
     ) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return publicErrorResponse("forbidden");
     }
 
     const configuration = getFitAgentConfiguration();
     if (!configuration) {
       console.error("Missing required fit agent environment variables");
-      return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
+      return publicErrorResponse("unavailable");
     }
 
     const result = await requestFitAnswer(configuration, {
@@ -115,6 +111,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return tooManyRequestsResponse(error.retryAfterSeconds);
     }
     console.error("Fit question failed");
-    return serverErrorResponse(error, "The fit check is not available right now");
+    return publicErrorResponse("unavailable");
   }
 }

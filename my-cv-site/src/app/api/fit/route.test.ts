@@ -111,7 +111,7 @@ describe("POST /api/fit", () => {
     const response = await POST(post({ ...valid(), vacancy: "x".repeat(10_001) }));
     expect(response.status).toBe(400);
     expect(await response.json()).toMatchObject({
-      error: 'Field "vacancy" exceeds maximum length.',
+      error: "Invalid request",
     });
   });
 
@@ -133,7 +133,7 @@ describe("POST /api/fit", () => {
     getFitAgentConfiguration.mockReturnValue(null);
     const response = await POST(post(valid()));
     expect(response.status).toBe(500);
-    expect(await response.json()).toMatchObject({ error: "Server configuration error" });
+    expect(await response.json()).toMatchObject({ error: "Service unavailable" });
   });
 
   it("forwards the trimmed vacancy, the locale and the caller's address", async () => {
@@ -179,7 +179,7 @@ describe("POST /api/fit", () => {
     const response = await POST(post(valid()));
     expect(response.status).toBe(500);
     expect(await response.json()).toMatchObject({
-      error: "The fit check is not available right now",
+      error: "Service unavailable",
     });
   });
 

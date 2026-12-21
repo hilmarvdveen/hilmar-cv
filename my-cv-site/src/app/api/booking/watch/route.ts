@@ -8,13 +8,13 @@ import {
 } from "@/lib/graph";
 import { describeSecretExpiry } from "@/lib/booking";
 import { renderBookingWatchEmail } from "@/lib/email";
-import { enforceRateLimit, isAuthorizedCron, serverErrorResponse } from "@/lib/security";
+import { enforceRateLimit, isAuthorizedCron, publicErrorResponse } from "@/lib/security";
 
 export const runtime = "nodejs";
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   if (!isAuthorizedCron(request)) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return publicErrorResponse("notFound");
   }
 
   const limited = enforceRateLimit(request, "read");
@@ -33,7 +33,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     if (!tokenWorks || !credentials) {
       console.error("Booking watch cannot send its alert because the Graph token failed:", report.steps);
       return NextResponse.json(
-        { healthy: false, alerted: false, steps: report.steps, secretExpiry: expiry },
+        { healthy: false, alerted: false, secretExpiry: expiry },
         { status: 500 }
       );
     }
@@ -51,6 +51,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       { status: report.healthy ? 200 : 500 }
     );
   } catch (error: unknown) {
-    return serverErrorResponse(error);
+    console.error("Booking watch failed:", error);
+    return publicErrorResponse("unavailable");
   }
 }

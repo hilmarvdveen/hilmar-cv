@@ -175,7 +175,7 @@ describe("POST /api/fit/cv-request", () => {
     delete process.env.FIT_LINK_SECRET;
     const response = await POST(post(valid()));
     expect(response.status).toBe(500);
-    expect(await response.json()).toEqual({ error: "Server configuration error" });
+    expect(await response.json()).toEqual({ error: "Service unavailable" });
 
     process.env.FIT_LINK_SECRET = LINK_SECRET;
     getFitAgentConfiguration.mockReturnValue(null);
@@ -295,7 +295,7 @@ describe("POST /api/fit/cv-request", () => {
     const response = await POST(post(valid()));
     expect(response.status).toBe(500);
     expect(await response.json()).toMatchObject({
-      error: "The CV request did not come through",
+      error: "Service unavailable",
     });
   });
 });

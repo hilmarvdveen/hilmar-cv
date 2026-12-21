@@ -77,7 +77,7 @@ describe("POST /api/booking", () => {
   it("returns 400 for a past booking date", async () => {
     const response = await POST(post({ ...valid(), date: new Date(Date.now() - 86400000).toISOString() }));
     expect(response.status).toBe(400);
-    expect((await response.json()).error).toMatch(/past/i);
+    expect(await response.json()).toEqual({ error: "Invalid request", reason: "notBookable" });
   });
 
   it("rejects the honeypot with 422 and creates no event", async () => {

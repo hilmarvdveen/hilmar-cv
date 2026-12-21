@@ -118,7 +118,7 @@ describe("GET /api/fit/leads-digest", () => {
     getFitAgentConfiguration.mockReturnValue(null);
     const response = await GET(get(CRON_SECRET));
     expect(response.status).toBe(500);
-    expect(await response.json()).toEqual({ error: "Server configuration error" });
+    expect(await response.json()).toEqual({ error: "Service unavailable" });
 
     getFitAgentConfiguration.mockReturnValue(CONFIGURATION);
     delete process.env.FIT_LEADS_TOKEN;

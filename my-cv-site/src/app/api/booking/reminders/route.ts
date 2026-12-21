@@ -10,14 +10,14 @@ import {
   bookingWallClockToUtc,
   tomorrowBookingDateKey,
 } from "@/lib/graph";
-import { enforceRateLimit, isAuthorizedCron, serverErrorResponse } from "@/lib/security";
+import { enforceRateLimit, isAuthorizedCron, publicErrorResponse } from "@/lib/security";
 import { renderBookingReminderEmail } from "@/lib/email";
 
 export const runtime = "nodejs";
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   if (!isAuthorizedCron(request)) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return publicErrorResponse("notFound");
   }
 
   const limited = enforceRateLimit(request, "read");
@@ -27,7 +27,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const credentials = getGraphCredentials();
     if (!credentials) {
       console.error("Missing required environment variables for booking reminders");
-      return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
+      return publicErrorResponse("unavailable");
     }
 
     const accessToken = await getAccessToken(credentials);
@@ -65,6 +65,6 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ sent });
   } catch (error: unknown) {
     console.error("Booking reminders error:", error);
-    return serverErrorResponse(error);
+    return publicErrorResponse("unavailable");
   }
 }

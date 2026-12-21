@@ -93,7 +93,7 @@ describe("POST /api/fit/question", () => {
     const response = await POST(post({ ...valid(), question: "why" }));
     expect(response.status).toBe(400);
     expect(await response.json()).toMatchObject({
-      error: 'Field "question" is shorter than the minimum length.',
+      error: "Invalid request",
     });
   });
 
@@ -101,7 +101,7 @@ describe("POST /api/fit/question", () => {
     const response = await POST(post({ ...valid(), sessionId: "not valid at all here" }));
     expect(response.status).toBe(400);
     expect(await response.json()).toMatchObject({
-      error: 'Field "sessionId" is not an allowed value.',
+      error: "Invalid request",
     });
   });
 
@@ -109,7 +109,7 @@ describe("POST /api/fit/question", () => {
     getFitAgentConfiguration.mockReturnValue(null);
     const response = await POST(post(valid()));
     expect(response.status).toBe(500);
-    expect(await response.json()).toMatchObject({ error: "Server configuration error" });
+    expect(await response.json()).toMatchObject({ error: "Service unavailable" });
   });
 
   it("forwards the trimmed question, the session id and the caller's address", async () => {
@@ -137,7 +137,7 @@ describe("POST /api/fit/question", () => {
     const response = await POST(post(valid()));
     expect(response.status).toBe(500);
     expect(await response.json()).toMatchObject({
-      error: "The fit check is not available right now",
+      error: "Service unavailable",
     });
   });
 

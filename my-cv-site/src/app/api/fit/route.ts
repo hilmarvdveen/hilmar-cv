@@ -4,7 +4,8 @@ import {
   getClientIp,
   isAllowedOrigin,
   rejectAutomatedSubmission,
-  serverErrorResponse,
+  publicErrorResponse,
+  readJsonObject,
   tooManyRequestsResponse,
   validateFields,
 } from "@/lib/security";
@@ -40,13 +41,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   try {
     if (!isAllowedOrigin(request)) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return publicErrorResponse("forbidden");
     }
 
     const limited = enforceRateLimit(request, "fit");
     if (limited) return limited;
 
-    const body = (await request.json()) as Partial<FitRequestBody>;
+    const body = (await readJsonObject(request)) as Partial<FitRequestBody> | null;
+    if (!body) return publicErrorResponse("invalidRequest");
 
     const automated = rejectAutomatedSubmission("fit", body as Record<string, unknown>, Date.now());
     if (automated) return automated;
@@ -59,7 +61,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       },
     });
     if (!validation.ok) {
-      return NextResponse.json({ error: validation.error }, { status: 400 });
+      return publicErrorResponse("invalidRequest");
     }
 
     const vacancy = (body.vacancy as string).trim();
@@ -75,13 +77,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         clientAddress: getClientIp(request),
       }))
     ) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return publicErrorResponse("forbidden");
     }
 
     const configuration = getFitAgentConfiguration();
     if (!configuration) {
       console.error("Missing required fit agent environment variables");
-      return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
+      return publicErrorResponse("unavailable");
     }
 
     const job = await startFitJob(agentBudget(configuration, FIT_JOB_START_BUDGET_MILLISECONDS), {
@@ -110,6 +112,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return NextResponse.json({ reason: error.reason }, { status: 422 });
     }
     console.error("Fit check failed");
-    return serverErrorResponse(error, "The fit check is not available right now");
+    return publicErrorResponse("unavailable");
   }
 }

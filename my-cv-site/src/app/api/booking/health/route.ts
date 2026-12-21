@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { runGraphHealthChecks } from "@/lib/graph";
-import { enforceRateLimit } from "@/lib/security";
+import { enforceRateLimit, publicErrorResponse } from "@/lib/security";
 
 export const runtime = "nodejs";
 
@@ -8,7 +8,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const expectedToken = process.env.DIAGNOSTICS_TOKEN;
   const providedToken = request.headers.get("x-diagnostics-token");
   if (!expectedToken || providedToken !== expectedToken) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return publicErrorResponse("notFound");
   }
 
   const limited = enforceRateLimit(request, "read");

@@ -7,7 +7,8 @@ import {
   enforceRateLimit,
   rejectAutomatedSubmission,
   validateFields,
-  serverErrorResponse,
+  publicErrorResponse,
+  readJsonObject,
   LIMITS,
 } from "@/lib/security";
 
@@ -35,13 +36,14 @@ const isKnownPurpose = (purpose: string): boolean => Object.hasOwn(purposeLabels
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     if (!isAllowedOrigin(request)) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return publicErrorResponse("forbidden");
     }
 
     const limited = enforceRateLimit(request, "email");
     if (limited) return limited;
 
-    const data = (await request.json()) as Partial<CVDownloadData>;
+    const data = (await readJsonObject(request)) as Partial<CVDownloadData> | null;
+    if (!data) return publicErrorResponse("invalidRequest");
 
     const automated = rejectAutomatedSubmission("cv-download", data as Record<string, unknown>, Date.now());
     if (automated) return automated;
@@ -52,18 +54,18 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       purpose: { value: data.purpose, maxLength: LIMITS.subjectLike },
     });
     if (!validation.ok) {
-      return NextResponse.json({ error: validation.error }, { status: 400 });
+      return publicErrorResponse("invalidRequest");
     }
 
     const purpose = typeof data.purpose === "string" ? data.purpose.trim() : "";
     if (purpose && !isKnownPurpose(purpose)) {
-      return NextResponse.json({ error: 'Field "purpose" is not an allowed value.' }, { status: 400 });
+      return publicErrorResponse("invalidRequest");
     }
 
     const credentials = getGraphCredentials();
     if (!credentials) {
       console.error("Missing required Microsoft Graph environment variables");
-      return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
+      return publicErrorResponse("unavailable");
     }
 
     const accessToken = await getAccessToken(credentials);
@@ -154,6 +156,6 @@ ${BUSINESS_PROFILE.TITLE}</p>`;
     );
   } catch (error: unknown) {
     console.error("Error tracking CV download:", error);
-    return serverErrorResponse(error, "Failed to track CV download");
+    return publicErrorResponse("unavailable");
   }
 }

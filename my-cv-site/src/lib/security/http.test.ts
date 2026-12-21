@@ -1,50 +1,35 @@
-import { describe, it, expect, afterEach, vi } from "vitest";
-import { rejectAutomatedSubmission, serverErrorResponse } from "./http";
+import { describe, it, expect, vi } from "vitest";
+import { publicErrorResponse, readJsonObject, rejectAutomatedSubmission } from "./http";
 
-afterEach(() => {
-  vi.unstubAllEnvs();
+describe("publicErrorResponse", () => {
+  it.each([
+    ["invalidRequest", 400, "Invalid request"],
+    ["forbidden", 403, "Forbidden"],
+    ["notFound", 404, "Not found"],
+    ["unavailable", 500, "Service unavailable"],
+  ] as const)("answers %s with its fixed status and text", async (kind, status, error) => {
+    const response = publicErrorResponse(kind);
+    expect(response.status).toBe(status);
+    expect(await response.json()).toEqual({ error });
+  });
+
+  it("adds a known reason the form can act on", async () => {
+    expect(await publicErrorResponse("invalidRequest", "notBookable").json()).toEqual({
+      error: "Invalid request",
+      reason: "notBookable",
+    });
+  });
 });
 
-describe("serverErrorResponse", () => {
-  it("returns a generic 500 without details in production", async () => {
-    vi.stubEnv("NODE_ENV", "production");
-    const response = serverErrorResponse(new Error("secret internals"), "Oops");
-    expect(response.status).toBe(500);
-    const json = await response.json();
-    expect(json.error).toBe("Oops");
-    expect(json.details).toBeUndefined();
-    expect(JSON.stringify(json)).not.toContain("secret internals");
+describe("readJsonObject", () => {
+  const request = (body: string) => new Request("http://localhost/api", { method: "POST", body });
+
+  it("reads an object", async () => {
+    expect(await readJsonObject(request('{"name":"Jane"}'))).toEqual({ name: "Jane" });
   });
 
-  it("includes details in development", async () => {
-    vi.stubEnv("NODE_ENV", "development");
-    const response = serverErrorResponse(new Error("debug me"), "Oops");
-    const json = await response.json();
-    expect(json.error).toBe("Oops");
-    expect(json.details).toContain("debug me");
-  });
-
-  it("uses the default public message when none is given", async () => {
-    vi.stubEnv("NODE_ENV", "production");
-    const response = serverErrorResponse("weird");
-    const json = await response.json();
-    expect(json.error).toBe("Internal Server Error");
-  });
-
-  it("stringifies non-Error values for details in development", async () => {
-    vi.stubEnv("NODE_ENV", "development");
-    const response = serverErrorResponse("just a string", "Oops");
-    const json = await response.json();
-    expect(json.details).toBe("just a string");
-  });
-
-  it("falls back to the message when an Error has no stack (dev)", async () => {
-    vi.stubEnv("NODE_ENV", "development");
-    const error = new Error("no-stack message");
-    error.stack = undefined;
-    const response = serverErrorResponse(error, "Oops");
-    const json = await response.json();
-    expect(json.details).toBe("no-stack message");
+  it.each(["{broken", "", "null", "[]", '"text"', "5"])("refuses %j", async (body) => {
+    expect(await readJsonObject(request(body))).toBeNull();
   });
 });
 

@@ -89,7 +89,7 @@ describe("POST /api/contact", () => {
     getGraphCredentials.mockReturnValue(null);
     const response = await POST(post(valid));
     expect(response.status).toBe(500);
-    expect(await response.json()).toMatchObject({ error: "Server configuration error" });
+    expect(await response.json()).toMatchObject({ error: "Service unavailable" });
     expect(sendMail).not.toHaveBeenCalled();
   });
 
@@ -165,12 +165,21 @@ describe("POST /api/contact", () => {
     });
   });
 
+  it("confirms a received message when only the copy to the visitor fails", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    sendMail.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("mailbox full"));
+    const response = await POST(post(valid));
+    expect(response.status).toBe(200);
+    expect(JSON.stringify(log.mock.calls)).not.toContain(valid.email);
+    log.mockRestore();
+  });
+
   it("returns a generic 500 without leaking details on Graph failure", async () => {
     sendMail.mockRejectedValueOnce(new Error("super secret graph internals"));
     const response = await POST(post(valid));
     expect(response.status).toBe(500);
     const json = await response.json();
-    expect(json.error).toBe("Failed to send message");
+    expect(json.error).toBe("Service unavailable");
     expect(JSON.stringify(json)).not.toContain("super secret graph internals");
   });
 });

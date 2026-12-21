@@ -4,7 +4,7 @@ import {
   enforceRateLimit,
   getClientIp,
   isAuthorizedCron,
-  serverErrorResponse,
+  publicErrorResponse,
 } from "@/lib/security";
 import { renderFitLeadsDigestEmail } from "@/lib/email";
 import {
@@ -20,7 +20,7 @@ export const maxDuration = 60;
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   if (!isAuthorizedCron(request)) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return publicErrorResponse("notFound");
   }
 
   if (!isFitCheckEnabled()) {
@@ -36,7 +36,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const leadsToken = getFitLeadsToken();
     if (!credentials || !configuration || !leadsToken) {
       console.error("Missing required environment variables for the fit leads digest");
-      return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
+      return publicErrorResponse("unavailable");
     }
 
     const since = digestSinceDate(new Date());
@@ -64,8 +64,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     });
 
     return NextResponse.json({ sent: true, count: leads.length });
-  } catch (error: unknown) {
+  } catch {
     console.error("The fit leads digest failed");
-    return serverErrorResponse(error);
+    return publicErrorResponse("unavailable");
   }
 }

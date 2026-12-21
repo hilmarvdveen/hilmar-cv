@@ -96,7 +96,7 @@ describe("GET /api/fit/result", () => {
     getFitAgentConfiguration.mockReturnValue(null);
     const response = await GET(get(validQuery()));
     expect(response.status).toBe(500);
-    expect(await response.json()).toEqual({ error: "Server configuration error" });
+    expect(await response.json()).toEqual({ error: "Service unavailable" });
   });
 
   it("refuses a key that this site did not sign", async () => {

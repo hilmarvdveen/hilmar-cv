@@ -17,7 +17,13 @@ export {
   automatedSignal,
   type AutomatedSignal,
 } from "./honeypot";
-export { serverErrorResponse, rejectAutomatedSubmission } from "./http";
+export {
+  publicErrorResponse,
+  readJsonObject,
+  rejectAutomatedSubmission,
+  type PublicErrorKind,
+  type PublicErrorReason,
+} from "./http";
 export {
   enforceRateLimit,
   getClientIp,

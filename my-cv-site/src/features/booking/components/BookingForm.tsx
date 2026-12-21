@@ -355,7 +355,7 @@ export const BookingForm = () => {
       });
       if (!response.ok) {
         const result = await response.json().catch(() => ({}));
-        console.error("Booking submission failed:", response.status, result.error);
+        console.error("Booking submission failed:", response.status);
         setStatus("idle");
         trackBookingEvent("booking_failed", { status: response.status });
         const refusal = refusalReason(response.status, result.reason);

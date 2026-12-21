@@ -62,7 +62,7 @@ describe("GET /api/fit/status", () => {
     getFitAgentConfiguration.mockReturnValue(null);
     const response = await GET(get(`?job=${jobId}`));
     expect(response.status).toBe(500);
-    expect(await response.json()).toMatchObject({ error: "Server configuration error" });
+    expect(await response.json()).toMatchObject({ error: "Service unavailable" });
   });
 
   it("hands the status through without a cache, with a short budget and the address of the caller", async () => {

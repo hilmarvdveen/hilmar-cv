@@ -135,6 +135,13 @@ button and no picker.)
 
 ### Server rules that support the flow
 
+What an API route may say is fixed. `publicErrorResponse` in
+`src/lib/security/http.ts` holds four error texts: invalid request, forbidden,
+not found and service unavailable. The rate limit has its own fixed text. The
+cause goes to the server log. The form never shows a text from the server. It picks its own translated
+sentence from the status and the `reason` code. A test in
+`src/app/api/publicErrors.test.ts` fails when a route writes its own text.
+
 - The slots API drops times that start within the next hour and offers
   nothing on weekends, so the grid never shows a time that cannot be booked.
 - The booking API runs the same check before it creates the event

@@ -6,7 +6,8 @@ import {
   getClientIp,
   isAllowedOrigin,
   rejectAutomatedSubmission,
-  serverErrorResponse,
+  publicErrorResponse,
+  readJsonObject,
   tooManyRequestsResponse,
   validateFields,
 } from "@/lib/security";
@@ -110,13 +111,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   try {
     if (!isAllowedOrigin(request)) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return publicErrorResponse("forbidden");
     }
 
     const limited = enforceRateLimit(request, "email");
     if (limited) return limited;
 
-    const body = (await request.json()) as Partial<FitCvRequestBody>;
+    const body = (await readJsonObject(request)) as Partial<FitCvRequestBody> | null;
+    if (!body) return publicErrorResponse("invalidRequest");
 
     const automated = rejectAutomatedSubmission("fit/cv-request", body as Record<string, unknown>, Date.now());
     if (automated) return automated;
@@ -132,15 +134,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       },
     });
     if (!validation.ok) {
-      return NextResponse.json({ error: validation.error }, { status: 400 });
+      return publicErrorResponse("invalidRequest");
     }
 
     const sessionId = sanitizeSessionId(body.sessionId);
     if (!sessionId) {
-      return NextResponse.json(
-        { error: 'Field "sessionId" is not an allowed value.' },
-        { status: 400 }
-      );
+      return publicErrorResponse("invalidRequest");
     }
 
     const clientAddress = getClientIp(request);
@@ -149,7 +148,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       turnstile &&
       !(await verifyTurnstileToken(turnstile, { token: body.turnstileToken, clientAddress }))
     ) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return publicErrorResponse("forbidden");
     }
 
     const credentials = getGraphCredentials();
@@ -157,7 +156,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const configuration = getFitAgentConfiguration();
     if (!credentials || !linkSecret || !configuration) {
       console.error("Missing required environment variables for the fit CV request");
-      return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
+      return publicErrorResponse("unavailable");
     }
 
     const name = body.name as string;
@@ -221,6 +220,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return tooManyRequestsResponse(error.retryAfterSeconds);
     }
     console.error("The fit CV request failed");
-    return serverErrorResponse(error, "The CV request did not come through");
+    return publicErrorResponse("unavailable");
   }
 }

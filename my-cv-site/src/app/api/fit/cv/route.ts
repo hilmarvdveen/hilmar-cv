@@ -3,7 +3,8 @@ import {
   enforceRateLimit,
   getClientIp,
   isAllowedOrigin,
-  serverErrorResponse,
+  publicErrorResponse,
+  readJsonObject,
   tooManyRequestsResponse,
 } from "@/lib/security";
 import {
@@ -29,14 +30,14 @@ type FitCvBuildBody = {
   locale?: string;
 };
 
-const forbidden = () => NextResponse.json({ error: "Forbidden" }, { status: 403 });
+const forbidden = () => publicErrorResponse("forbidden");
 
 const unusableSession = () =>
-  NextResponse.json({ error: 'Field "session" is not an allowed value.' }, { status: 400 });
+  publicErrorResponse("invalidRequest");
 
 const configurationError = (message: string) => {
   console.error(message);
-  return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
+  return publicErrorResponse("unavailable");
 };
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
@@ -49,7 +50,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const limited = enforceRateLimit(request, "fit");
     if (limited) return limited;
 
-    const body = (await request.json()) as FitCvBuildBody;
+    const body = (await readJsonObject(request)) as FitCvBuildBody | null;
+    if (!body) return publicErrorResponse("invalidRequest");
     const linkSecret = getFitLinkSecret();
     const configuration = getFitAgentConfiguration();
     if (!linkSecret || !configuration) {
@@ -75,7 +77,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return tooManyRequestsResponse(error.retryAfterSeconds);
     }
     console.error("The tailored CV build did not start");
-    return serverErrorResponse(error, "The CV is not available right now");
+    return publicErrorResponse("unavailable");
   }
 }
 
@@ -130,6 +132,6 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       return NextResponse.json({ ready: false }, { status: 409 });
     }
     console.error("The tailored CV did not come through");
-    return serverErrorResponse(error, "The CV is not available right now");
+    return publicErrorResponse("unavailable");
   }
 }

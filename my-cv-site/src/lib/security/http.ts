@@ -1,20 +1,25 @@
 import { NextResponse } from "next/server";
 import { automatedSignal } from "./honeypot";
 
-export function serverErrorResponse(
-  error: unknown,
-  publicMessage = "Internal Server Error"
-): NextResponse {
-  const isDev = process.env.NODE_ENV === "development";
-  return NextResponse.json(
-    {
-      error: publicMessage,
-      ...(isDev && {
-        details: error instanceof Error ? error.stack || error.message : String(error),
-      }),
-    },
-    { status: 500 }
-  );
+const PUBLIC_ERRORS = {
+  invalidRequest: { status: 400, error: "Invalid request" },
+  forbidden: { status: 403, error: "Forbidden" },
+  notFound: { status: 404, error: "Not found" },
+  unavailable: { status: 500, error: "Service unavailable" },
+} as const;
+
+export type PublicErrorKind = keyof typeof PUBLIC_ERRORS;
+export type PublicErrorReason = "notBookable";
+
+export function publicErrorResponse(kind: PublicErrorKind, reason?: PublicErrorReason): NextResponse {
+  const { status, error } = PUBLIC_ERRORS[kind];
+  return NextResponse.json(reason ? { error, reason } : { error }, { status });
+}
+
+export async function readJsonObject(request: Request): Promise<Record<string, unknown> | null> {
+  const body: unknown = await request.json().catch(() => null);
+  if (typeof body !== "object" || body === null || Array.isArray(body)) return null;
+  return body as Record<string, unknown>;
 }
 
 export function rejectAutomatedSubmission(

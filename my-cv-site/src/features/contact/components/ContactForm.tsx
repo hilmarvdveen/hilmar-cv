@@ -67,10 +67,8 @@ export default function ContactForm() {
         }),
       });
 
-      const data = await response.json();
-
       if (!response.ok) {
-        console.error("Contact submission failed:", response.status, data.error);
+        console.error("Contact submission failed:", response.status);
         setErrorMessage(
           response.status === 429
             ? t("form.tooManyRequests")

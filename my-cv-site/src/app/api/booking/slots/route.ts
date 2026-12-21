@@ -9,7 +9,7 @@ import {
   slotRefusal,
   BOOKING_TIMEZONE,
 } from "@/lib/graph";
-import { serverErrorResponse, enforceRateLimit } from "@/lib/security";
+import { publicErrorResponse, enforceRateLimit } from "@/lib/security";
 
 export const runtime = "nodejs";
 
@@ -22,25 +22,25 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const date = searchParams.get("date");
 
     if (!date) {
-      return NextResponse.json({ error: "Missing date parameter" }, { status: 400 });
+      return publicErrorResponse("invalidRequest");
     }
 
     const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
     if (!dateRegex.test(date)) {
-      return NextResponse.json({ error: "Invalid date format. Use YYYY-MM-DD" }, { status: 400 });
+      return publicErrorResponse("invalidRequest");
     }
 
     const selectedDate = new Date(date);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    if (selectedDate < today) {
-      return NextResponse.json({ error: "Cannot book slots in the past" }, { status: 400 });
+    if (isNaN(selectedDate.getTime()) || selectedDate < today) {
+      return publicErrorResponse("invalidRequest");
     }
 
     const credentials = getGraphCredentials();
     if (!credentials) {
       console.error("Missing required environment variables for calendar service");
-      return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
+      return publicErrorResponse("unavailable");
     }
 
     const accessToken = await getAccessToken(credentials);
@@ -69,6 +69,6 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     });
   } catch (error: unknown) {
     console.error("Slots API error:", error);
-    return serverErrorResponse(error);
+    return publicErrorResponse("unavailable");
   }
 }

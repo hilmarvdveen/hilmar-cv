@@ -66,7 +66,7 @@ await client
 
 ### 5. Environment Variable Issues
 
-**Error:** `Server configuration error`
+**Error:** `Service unavailable`, with the cause in the server log
 
 **Cause:** Missing required environment variables.
 

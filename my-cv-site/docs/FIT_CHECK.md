@@ -46,7 +46,7 @@ else does. The site token no longer opens the vacancy register.
 `reportRequesterEmailDomain`, `requestLead` and `requestRecentLeads` in
 `agentClient.ts` take the leads token as a parameter, so a route that forgets it
 does not compile. Without the variable the digest answers
-`Server configuration error`, the owner notification leaves its vacancy rows on
+`Service unavailable`, the owner notification leaves its vacancy rows on
 Onbekend and the requester domain is not reported, which are all the safe
 direction.
 
@@ -114,11 +114,11 @@ Both routes follow the house gate, in this order:
    empty report, `/api/fit/question` answers the empty answer.
 4. `validateFields`, 400, with the length caps from `FIT_LIMITS`. The minimum
    lengths are checked after the trim, since `validateFields` only caps.
-5. `getFitAgentConfiguration()`, 500 `Server configuration error` when either
+5. `getFitAgentConfiguration()`, 500 `Service unavailable` when either
    environment variable is missing. It never says which one.
 6. The agent call, then `isFitReport` or `isFitAnswer`, then the sanitiser.
-7. `serverErrorResponse` on anything thrown, with a generic public message. The
-   upstream status stays in the thrown message and never reaches the visitor.
+7. `publicErrorResponse("unavailable")` on anything thrown. The upstream status
+   stays in the thrown message and never reaches the visitor.
 
 `export const runtime = "nodejs"` and `export const maxDuration = 60` on both,
 and 30 on the status route, which does one short read. The page is never
@@ -145,7 +145,7 @@ which was the one thing that could not help.
 
 Now `postToAgent` throws `FitAgentRateLimitError` on a 429, carrying the seconds
 it read from the agent body (zero when that body is unreadable). Both routes
-catch that error before `serverErrorResponse` and answer with
+catch that error before `publicErrorResponse` and answer with
 `tooManyRequestsResponse(retryAfterSeconds)` from `src/lib/security`, which puts
 the number in the `Retry-After` header and in the body.
 
@@ -289,7 +289,7 @@ key: it opens nothing, and it exists so the privacy statement can offer
 deletion by number. Opening a result needs the signed link from the mail.
 
 `FIT_LINK_SECRET` is the one secret of this flow. Without it the three routes
-answer `Server configuration error` and the page treats every link as invalid,
+answer `Service unavailable` and the page treats every link as invalid,
 which is the safe direction.
 
 ## The optional challenge

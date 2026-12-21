@@ -3,7 +3,7 @@ import {
   enforceRateLimit,
   getClientIp,
   isAllowedOrigin,
-  serverErrorResponse,
+  publicErrorResponse,
   tooManyRequestsResponse,
 } from "@/lib/security";
 import {
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
   try {
     if (!isAllowedOrigin(request)) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return publicErrorResponse("forbidden");
     }
 
     const limited = enforceRateLimit(request, "read");
@@ -36,7 +36,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const configuration = getFitAgentConfiguration();
     if (!linkSecret || !configuration) {
       console.error("Missing required environment variables for the tailored CV status");
-      return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
+      return publicErrorResponse("unavailable");
     }
 
     const signed = readSignedFitRequest(
@@ -46,13 +46,10 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       linkSecret
     );
     if (signed.status === "invalidSession") {
-      return NextResponse.json(
-        { error: 'Field "session" is not an allowed value.' },
-        { status: 400 }
-      );
+      return publicErrorResponse("invalidRequest");
     }
     if (signed.status === "invalidKey") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return publicErrorResponse("forbidden");
     }
 
     const status = await requestTailoredCvStatus(
@@ -70,6 +67,6 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       return tooManyRequestsResponse(error.retryAfterSeconds);
     }
     console.error("The tailored CV status did not come through");
-    return serverErrorResponse(error, "The CV is not available right now");
+    return publicErrorResponse("unavailable");
   }
 }

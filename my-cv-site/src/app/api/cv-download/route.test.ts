@@ -62,7 +62,7 @@ describe("POST /api/cv-download", () => {
     const response = await POST(post({ ...valid(), purpose: "networking" }));
     expect(response.status).toBe(400);
     expect(await response.json()).toMatchObject({
-      error: 'Field "purpose" is not an allowed value.',
+      error: "Invalid request",
     });
     expect(sendMail).not.toHaveBeenCalled();
   });
@@ -83,7 +83,7 @@ describe("POST /api/cv-download", () => {
     getGraphCredentials.mockReturnValue(null);
     const response = await POST(post(valid()));
     expect(response.status).toBe(500);
-    expect(await response.json()).toMatchObject({ error: "Server configuration error" });
+    expect(await response.json()).toMatchObject({ error: "Service unavailable" });
   });
 
   it("logs the outcome without the visitor's name or email", async () => {
@@ -153,7 +153,7 @@ describe("POST /api/cv-download", () => {
     const response = await POST(post(valid()));
     expect(response.status).toBe(500);
     const json = await response.json();
-    expect(json.error).toBe("Failed to track CV download");
+    expect(json.error).toBe("Service unavailable");
     expect(JSON.stringify(json)).not.toContain("graph secret");
   });
 });

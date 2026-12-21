@@ -3,7 +3,7 @@ import {
   enforceRateLimit,
   getClientIp,
   isAllowedOrigin,
-  serverErrorResponse,
+  publicErrorResponse,
   tooManyRequestsResponse,
 } from "@/lib/security";
 import {
@@ -24,7 +24,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
   try {
     if (!isAllowedOrigin(request)) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return publicErrorResponse("forbidden");
     }
 
     const limited = enforceRateLimit(request, "read");
@@ -33,21 +33,18 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const sessionId = sanitizeSessionId(request.nextUrl.searchParams.get("session"));
     const key = request.nextUrl.searchParams.get("key") ?? "";
     if (!sessionId) {
-      return NextResponse.json(
-        { error: 'Field "session" is not an allowed value.' },
-        { status: 400 }
-      );
+      return publicErrorResponse("invalidRequest");
     }
 
     const linkSecret = getFitLinkSecret();
     const configuration = getFitAgentConfiguration();
     if (!linkSecret || !configuration) {
       console.error("Missing required environment variables for the stored fit result");
-      return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
+      return publicErrorResponse("unavailable");
     }
 
     if (!verifySession(sessionId, key, linkSecret)) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return publicErrorResponse("forbidden");
     }
 
     const stored = await requestStoredFitResult(configuration, {
@@ -56,7 +53,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     });
 
     if (!stored) {
-      return NextResponse.json({ error: "Not found" }, { status: 404 });
+      return publicErrorResponse("notFound");
     }
 
     return NextResponse.json({
@@ -71,6 +68,6 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       return tooManyRequestsResponse(error.retryAfterSeconds);
     }
     console.error("Reopening a fit result failed");
-    return serverErrorResponse(error, "The result is not available right now");
+    return publicErrorResponse("unavailable");
   }
 }

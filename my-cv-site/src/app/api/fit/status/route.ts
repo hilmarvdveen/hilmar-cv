@@ -3,7 +3,7 @@ import {
   enforceRateLimit,
   getClientIp,
   isAllowedOrigin,
-  serverErrorResponse,
+  publicErrorResponse,
   tooManyRequestsResponse,
 } from "@/lib/security";
 import {
@@ -24,7 +24,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
   try {
     if (!isAllowedOrigin(request)) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return publicErrorResponse("forbidden");
     }
 
     const limited = enforceRateLimit(request, "fitStatus");
@@ -32,13 +32,13 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
     const jobId = sanitizeJobId(request.nextUrl.searchParams.get("job"));
     if (jobId === "") {
-      return NextResponse.json({ error: 'Field "job" is not an allowed value.' }, { status: 400 });
+      return publicErrorResponse("invalidRequest");
     }
 
     const configuration = getFitAgentConfiguration();
     if (!configuration) {
       console.error("Missing required fit agent environment variables");
-      return NextResponse.json({ error: "Server configuration error" }, { status: 500 });
+      return publicErrorResponse("unavailable");
     }
 
     const status = await requestFitJobStatus(
@@ -52,6 +52,6 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       return tooManyRequestsResponse(error.retryAfterSeconds);
     }
     console.error("The fit job status did not come through");
-    return serverErrorResponse(error, "The fit check is not available right now");
+    return publicErrorResponse("unavailable");
   }
 }
