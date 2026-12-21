@@ -42,7 +42,7 @@ describe("restoreBookingState", () => {
         saved({ time: "2026-10-07T08:00:00.000Z", name: "Jane", email: "j@x.io" }, 3),
         NOW
       )?.step
-    ).toBe(3);
+    ).toBe(2);
   });
 
   it("keeps the original start time of a restored draft", () => {

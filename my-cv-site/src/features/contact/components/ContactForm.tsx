@@ -67,7 +67,8 @@ export default function ContactForm() {
         }),
       });
 
-      if (!response.ok) {
+      const accepted = response.ok && (await response.json()).success === true;
+      if (!accepted) {
         console.error("Contact submission failed:", response.status);
         setErrorMessage(
           response.status === 429
@@ -81,8 +82,8 @@ export default function ContactForm() {
       pushSiteEvent("contact_submit", { locale });
       setFormData({ name: "", email: "", company: "", start: "", message: "" });
       setSelectedTags([]);
-    } catch (error: unknown) {
-      console.error(error);
+    } catch {
+      console.error("Contact submission did not come through");
       setErrorMessage(t("form.serverError"));
     } finally {
       setIsSubmitting(false);

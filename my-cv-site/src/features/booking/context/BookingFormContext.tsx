@@ -22,7 +22,7 @@ export type BookingDetails = {
   topic: string;
 };
 
-export type BookingStep = 1 | 2 | 3;
+export type BookingStep = 1 | 2;
 
 export type BookingStatus = "idle" | "submitting" | "submitted";
 
@@ -76,9 +76,7 @@ export function restoreBookingState(
       const value = stored.details?.[key];
       if (typeof value === "string") details[key] = value;
     }
-    let step: BookingStep = 1;
-    if (stored.step === 3 && details.time && details.name && details.email) step = 3;
-    else if ((stored.step === 2 || stored.step === 3) && details.time) step = 2;
+    const step: BookingStep = (stored.step ?? 1) > 1 && details.time ? 2 : 1;
     const startedAt =
       typeof stored.startedAt === "number" && Number.isFinite(stored.startedAt)
         ? stored.startedAt

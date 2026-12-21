@@ -6,6 +6,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type MouseEvent,
   type ReactNode,
 } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -54,14 +55,13 @@ type TimeSlot = {
 
 type SlotsStatus = "idle" | "loading" | "ready" | "failed";
 
-const STEP_COUNT = 3;
+const STEP_COUNT = 2;
 const VISIBLE_DAYS = 10;
 export const STEP_HEADING_ID = "booking-step-heading";
 
 const STEP_KEYS: Record<BookingStep, string> = {
   1: "moment",
   2: "details",
-  3: "confirm",
 };
 
 const INPUT_CLASS =
@@ -80,6 +80,10 @@ function refusalReason(status: number, reason: unknown): RefusalReason | null {
   return reason === "notBookable" ? "notBookable" : null;
 }
 
+function ignoreRepeatedClick(event: MouseEvent<HTMLButtonElement>) {
+  if (event.detail > 1) event.preventDefault();
+}
+
 function scrollIntoReach(element: HTMLElement | null, block: ScrollLogicalPosition = "center") {
   const reduceMotion =
     typeof window.matchMedia === "function" &&
@@ -95,11 +99,14 @@ function scrollAndFocus(element: HTMLElement | null, block?: ScrollLogicalPositi
 async function fetchSlots(date: string): Promise<TimeSlot[] | null> {
   try {
     const response = await fetch(`/api/booking/slots?date=${date}`);
+    if (!response.ok) {
+      console.error("Loading times failed:", response.status);
+      return null;
+    }
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error ?? "Failed to load available slots");
     return (data.slots ?? []) as TimeSlot[];
-  } catch (error) {
-    console.error("Error loading slots:", error);
+  } catch {
+    console.error("Loading times did not come through");
     return null;
   }
 }
@@ -301,39 +308,29 @@ export const BookingForm = () => {
   };
 
   const handleNext = () => {
-    if (step === 1) {
-      if (slotsStatus === "failed") {
-        scrollAndFocus(retryRef.current);
-        return;
-      }
-      if (!details.time) {
-        setTimeError(true);
-        trackBookingEvent("booking_validation_error", { step, field: "time" });
-        const firstSlot = slotGroupRef.current?.querySelector<HTMLElement>("button");
-        scrollAndFocus(firstSlot ?? slotGroupRef.current);
-        return;
-      }
-      moveToStep(2);
+    if (slotsStatus === "failed") {
+      scrollAndFocus(retryRef.current);
       return;
     }
-    if (step === 2) {
-      const errors = validateDetails(details);
-      const first = firstInvalidField(errors);
-      if (first) {
-        setFieldErrors(errors);
-        trackBookingEvent("booking_validation_error", { step, field: first });
-        focusField(first);
-        return;
-      }
-      moveToStep(3);
+    if (!details.time) {
+      setTimeError(true);
+      trackBookingEvent("booking_validation_error", { step, field: "time" });
+      const firstSlot = slotGroupRef.current?.querySelector<HTMLElement>("button");
+      scrollAndFocus(firstSlot ?? slotGroupRef.current);
+      return;
     }
-  };
-
-  const handleBack = () => {
-    if (step > 1) moveToStep((step - 1) as BookingStep);
+    moveToStep(2);
   };
 
   const handleSubmit = async () => {
+    const errors = validateDetails(details);
+    const first = firstInvalidField(errors);
+    if (first) {
+      setFieldErrors(errors);
+      trackBookingEvent("booking_validation_error", { step, field: first });
+      focusField(first);
+      return;
+    }
     setStatus("submitting");
     setSubmitError(null);
     trackBookingEvent("booking_submitted");
@@ -353,7 +350,8 @@ export const BookingForm = () => {
           ...(formStartedAt !== null && { formStartedAt }),
         }),
       });
-      if (!response.ok) {
+      const accepted = response.ok && (await response.json()).success === true;
+      if (!accepted) {
         const result = await response.json().catch(() => ({}));
         console.error("Booking submission failed:", response.status);
         setStatus("idle");
@@ -373,8 +371,8 @@ export const BookingForm = () => {
       forgetSlots(details.date);
       setStatus("submitted");
       trackBookingEvent("booking_completed");
-    } catch (error) {
-      console.error("Booking submission error:", error);
+    } catch {
+      console.error("Booking submission did not come through");
       setStatus("idle");
       setSubmitError(t("errors.submissionFailedDetail"));
       trackBookingEvent("booking_failed", { status: 0 });
@@ -383,7 +381,7 @@ export const BookingForm = () => {
 
   const primaryAction = () => {
     if (status === "submitting") return;
-    if (step === 3) void handleSubmit();
+    if (step === 2) void handleSubmit();
     else handleNext();
   };
 
@@ -428,8 +426,11 @@ export const BookingForm = () => {
     );
   }
 
+  const submitting = status === "submitting";
+  const emailIsComplete = !validateDetails(details).email;
+
   const primaryLabel =
-    step === 3
+    step === 2
       ? status === "submitting"
         ? t("navigation.submitting")
         : t("navigation.confirm")
@@ -630,47 +631,70 @@ export const BookingForm = () => {
 
   const renderDetails = () => (
     <div className="space-y-5">
-      <Field
-        id="booking-name"
-        label={t("flow.details.name")}
-        error={fieldErrors.name ? t(`flow.details.errors.${fieldErrors.name}`) : ""}
-      >
-        <input
-          ref={nameRef}
+      <div className="flex items-start justify-between gap-4 rounded-lg bg-emerald-50 p-4">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-800">
+            {t("flow.confirm.when")}
+          </p>
+          <p className="mt-1 font-semibold text-textMain">
+            {formatLongDate(details.date, locale)}, {formatSlotTime(details.time)}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => moveToStep(1)}
+          disabled={submitting}
+          aria-label={`${t("flow.confirm.edit")}: ${t("flow.confirm.when")}`}
+          className="-mx-2 -my-2 min-h-11 flex-shrink-0 rounded px-2 py-2 text-sm font-semibold text-emerald-800 underline underline-offset-4 focus-ring disabled:opacity-50"
+        >
+          {t("flow.confirm.edit")}
+        </button>
+      </div>
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Field
           id="booking-name"
-          name="name"
-          type="text"
-          autoComplete="name"
-          maxLength={100}
-          value={details.name}
-          onChange={(event) => changeField("name", event.target.value)}
-          aria-invalid={fieldErrors.name ? true : undefined}
-          aria-describedby="booking-name-error"
-          placeholder={t("flow.details.namePlaceholder")}
-          className={inputClass(Boolean(fieldErrors.name))}
-        />
-      </Field>
-      <Field
-        id="booking-email"
-        label={t("flow.details.email")}
-        error={fieldErrors.email ? t(`flow.details.errors.${fieldErrors.email}`) : ""}
-      >
-        <input
-          ref={emailRef}
+          label={t("flow.details.name")}
+          error={fieldErrors.name ? t(`flow.details.errors.${fieldErrors.name}`) : ""}
+        >
+          <input
+            ref={nameRef}
+            id="booking-name"
+            name="name"
+            type="text"
+            autoComplete="name"
+            maxLength={100}
+            readOnly={submitting}
+            value={details.name}
+            onChange={(event) => changeField("name", event.target.value)}
+            aria-invalid={fieldErrors.name ? true : undefined}
+            aria-describedby="booking-name-error"
+            placeholder={t("flow.details.namePlaceholder")}
+            className={inputClass(Boolean(fieldErrors.name))}
+          />
+        </Field>
+        <Field
           id="booking-email"
-          name="email"
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          maxLength={254}
-          value={details.email}
-          onChange={(event) => changeField("email", event.target.value)}
-          aria-invalid={fieldErrors.email ? true : undefined}
-          aria-describedby="booking-email-error"
-          placeholder={t("flow.details.emailPlaceholder")}
-          className={inputClass(Boolean(fieldErrors.email))}
-        />
-      </Field>
+          label={t("flow.details.email")}
+          error={fieldErrors.email ? t(`flow.details.errors.${fieldErrors.email}`) : ""}
+        >
+          <input
+            ref={emailRef}
+            id="booking-email"
+            name="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            maxLength={254}
+            readOnly={submitting}
+            value={details.email}
+            onChange={(event) => changeField("email", event.target.value)}
+            aria-invalid={fieldErrors.email ? true : undefined}
+            aria-describedby="booking-email-error"
+            placeholder={t("flow.details.emailPlaceholder")}
+            className={inputClass(Boolean(fieldErrors.email))}
+          />
+        </Field>
+      </div>
       <Field id="booking-company" label={t("flow.details.company")} optional>
         <input
           id="booking-company"
@@ -678,6 +702,7 @@ export const BookingForm = () => {
           type="text"
           autoComplete="organization"
           maxLength={100}
+          readOnly={submitting}
           value={details.company}
           onChange={(event) => changeField("company", event.target.value)}
           placeholder={t("flow.details.companyPlaceholder")}
@@ -690,55 +715,21 @@ export const BookingForm = () => {
           name="topic"
           rows={3}
           maxLength={1000}
+          readOnly={submitting}
           value={details.topic}
           onChange={(event) => changeField("topic", event.target.value)}
           placeholder={t("flow.details.topicPlaceholder")}
           className={`${inputClass(false)} resize-none`}
         />
       </Field>
-    </div>
-  );
-
-  const renderConfirm = () => (
-    <div>
-      <dl className="divide-y divide-gray-200">
-        <ConfirmRow
-          label={t("flow.confirm.when")}
-          editLabel={t("flow.confirm.edit")}
-          disabled={status === "submitting"}
-          onEdit={() => moveToStep(1)}
-        >
-          {formatLongDate(details.date, locale)}, {formatSlotTime(details.time)}
-        </ConfirmRow>
-        <ConfirmRow
-          label={t("flow.confirm.who")}
-          editLabel={t("flow.confirm.edit")}
-          disabled={status === "submitting"}
-          onEdit={() => moveToStep(2)}
-        >
-          {details.name.trim()}
-          {details.company.trim() && `, ${details.company.trim()}`}
-          <span className="block font-normal text-gray-600">{details.email.trim()}</span>
-        </ConfirmRow>
-        <ConfirmRow
-          label={t("flow.confirm.topic")}
-          editLabel={t("flow.confirm.edit")}
-          disabled={status === "submitting"}
-          onEdit={() => moveToStep(2)}
-        >
-          {details.topic.trim() || (
-            <span className="font-normal text-gray-500">{t("flow.confirm.topicEmpty")}</span>
-          )}
-        </ConfirmRow>
-      </dl>
-      <p className="mt-5 text-sm leading-relaxed text-gray-600">
-        {t("flow.confirm.afterConfirm", { email: details.email.trim() })}
+      <p className="min-h-10 text-sm leading-relaxed text-gray-600">
+        {emailIsComplete && t("flow.confirm.afterConfirm", { email: details.email.trim() })}
       </p>
       {submitError && (
         <div
           ref={submitErrorRef}
           role="alert"
-          className="mt-5 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4"
+          className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4"
         >
           <AlertTriangle className="mt-0.5 h-5 w-5 flex-shrink-0 text-red-600" aria-hidden="true" />
           <div>
@@ -776,7 +767,7 @@ export const BookingForm = () => {
             >
               {t(`flow.steps.${STEP_KEYS[step]}`)}
             </h2>
-            <div className="mt-4 grid grid-cols-3 gap-1.5" aria-hidden="true">
+            <div className="mt-4 grid grid-cols-2 gap-1.5" aria-hidden="true">
               {Array.from({ length: STEP_COUNT }, (_, index) => (
                 <div
                   key={index}
@@ -791,14 +782,13 @@ export const BookingForm = () => {
           <Card className="mt-4 p-4 sm:mt-6 sm:p-8">
             {step === 1 && renderMoment()}
             {step === 2 && renderDetails()}
-            {step === 3 && renderConfirm()}
           </Card>
 
           <div className="mt-6 flex items-center justify-between">
-            {step > 1 ? (
+            {step === 2 ? (
               <button
                 type="button"
-                onClick={handleBack}
+                onClick={() => moveToStep(1)}
                 disabled={status === "submitting"}
                 className="-my-2 inline-flex min-h-11 items-center gap-1.5 rounded py-2 text-sm font-semibold text-gray-600 hover:text-textMain focus-ring disabled:opacity-50"
               >
@@ -809,9 +799,14 @@ export const BookingForm = () => {
               <span />
             )}
             <div className="hidden lg:block">
-              <Button type="submit" variant="primary" disabled={status === "submitting"}>
+              <Button
+                type="submit"
+                variant="primary"
+                disabled={status === "submitting"}
+                onClick={ignoreRepeatedClick}
+              >
                 {primaryLabel}
-                {step < 3 && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+                {step === 1 && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
               </Button>
             </div>
           </div>
@@ -842,9 +837,10 @@ export const BookingForm = () => {
             variant={step === 1 && !details.time ? "neutral" : "primary"}
             size="md"
             disabled={status === "submitting"}
+            onClick={ignoreRepeatedClick}
           >
             {primaryLabel}
-            {step < 3 && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+            {step === 1 && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
           </Button>
         </div>
       </div>
@@ -881,29 +877,3 @@ const Field = ({ id, label, optional = false, error = "", children }: FieldProps
     </div>
   );
 };
-
-type ConfirmRowProps = {
-  label: string;
-  editLabel: string;
-  disabled: boolean;
-  onEdit: () => void;
-  children: ReactNode;
-};
-
-const ConfirmRow = ({ label, editLabel, disabled, onEdit, children }: ConfirmRowProps) => (
-  <div className="flex items-start justify-between gap-4 py-4 first:pt-0 last:pb-0">
-    <div className="min-w-0">
-      <dt className="text-xs font-semibold uppercase tracking-wider text-gray-500">{label}</dt>
-      <dd className="mt-1 text-base font-semibold text-textMain">{children}</dd>
-    </div>
-    <button
-      type="button"
-      onClick={onEdit}
-      disabled={disabled}
-      className="-mx-2 -my-2 flex-shrink-0 rounded px-2 py-2 text-sm font-semibold text-primary underline underline-offset-4 focus-ring disabled:opacity-50"
-      aria-label={`${editLabel}: ${label}`}
-    >
-      {editLabel}
-    </button>
-  </div>
-);

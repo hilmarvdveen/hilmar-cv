@@ -7,7 +7,7 @@ events the flow emits.
 
 ## The flow
 
-Three steps, in this order:
+Two steps, in this order:
 
 1. **Pick a moment.** Ten working days as buttons, starting at the first
    day that can still be booked: today until 15:30 Amsterdam time (the
@@ -20,10 +20,14 @@ Three steps, in this order:
 2. **Your details.** Name and email address (required), company and topic
    (optional). Optional fields are labelled "optional". Required fields carry
    no asterisk, because the flow tells the visitor what is missing the moment
-   they press Next.
-3. **Check and confirm.** One summary with a "Change" link per row, then one
-   button. The confirmation states what happens next: invitation in the
-   calendar, confirmation by email.
+   they press the button. The chosen moment stands above the fields with a
+   "Change" link, and the button books the call. Once the email address is
+   complete, a line under the fields says where the confirmation goes, so a
+   typing error is visible before booking. From `lg` name and email share a
+   row, so the button is on screen without scrolling at 900px.
+
+Until 21 December 2026 there was a third step that only repeated these
+answers.
 
 The previous form asked for a service type, an engagement type, a budget band,
 a project description, a phone number and a date before the visitor could see
@@ -41,6 +45,11 @@ decisions together. The new flow asks for two.
   brings the time grid into view and focuses the first time. The message
   takes the place of the count above the times. When the calendar cannot be
   read, Next leads to the retry button instead.
+- A second click within a double click is ignored on the primary button.
+  Without that, a double click on Next would book at once when the details
+  were already filled in.
+- While a booking is being sent the fields are read-only and the moment is
+  locked, so the confirmation always matches what was sent.
 - A failed booking scrolls its message into view, because the sticky bar
   covers it on a small phone. Any change of step clears it.
 - The success screen moves focus to its heading.
@@ -257,11 +266,12 @@ above. State the expected effect before shipping, then compare.
 | # | Hypothesis | What changed | Metric | Expected |
 |---|---|---|---|---|
 | H1 | Showing times without a click raises step 1 completion | First bookable day is pre-selected on load (today is skipped after 15:30) | step 1 to step 2 conversion | up |
-| H2 | Two required fields instead of six raise details completion | Service, engagement type, budget, phone and description are gone | step 2 to step 3 conversion | up |
+| H2 | Two required fields instead of six raise details completion | Service, engagement type, budget, phone and description are gone | `booking_submitted` per `booking_step_view(2)` | up |
+| H9 | Two steps instead of three raise completed bookings | The separate check step is gone since 21 December 2026 | `booking_completed` per `booking_step_view(1)` | up |
 | H3 | An always-enabled Next with scroll-and-focus lowers abandonment on errors | Disabled button replaced by direct feedback | `booking_validation_error` followed by `booking_step_view` of the next step, within the session | up |
 | H4 | A fixed-height time grid lowers mis-taps and back-and-forth | Skeleton, empty, failed and ready states share one box | `booking_day_selected` per session | down |
 | H5 | The sticky mobile bar shortens time to book on phones | Primary button always visible under `lg` | time from step 1 view to `booking_completed`, mobile only | down |
-| H6 | A summary with per-row edit links lowers wrong bookings | Step 3 shows when, who, topic with "Change" | reschedule or cancel emails after booking | down |
+| H6 | The chosen moment above the details lowers wrong bookings | Step 2 opens with the day and time and a "Change" link | reschedule or cancel emails after booking | down |
 | H7 | Dropping past-hour and weekend times lowers failed submissions | Server filters | `booking_failed` with status 400 | down |
 | H8 | Naming the outcome in the hero raises entry into step 1 | "Book a 30-minute call" plus three facts, no pricing cards | `booking_step_view(1)` per page view | up |
 
@@ -350,12 +360,13 @@ pnpm in this project), or read the rendered HTML in `templates.test.ts`.
 ## Stale drafts and the consent banner (5 September 2026)
 
 A draft is kept for seven days. When a visitor returns with a draft at
-step 3 whose time has passed or is no longer offered, the slot effects
+step 2 whose time has passed or is no longer offered, the slot effects
 clear the time. Two rules keep that from crashing the page: the slot
 time formatter returns an empty string for a value it cannot parse, and
 the form returns to step 1 whenever the time is empty while the step is
-higher, keeping the date. The regression test seeds a stale step 3 draft
-into local storage and expects the time grid.
+higher, keeping the date. A draft
+saved at the former step 3 opens at step 2. The regression test seeds a
+stale step 3 draft into local storage and expects the time grid.
 
 The consent banner writes its measured height into `--consent-height`
 on the root element while it is visible, and the footer reserves that space

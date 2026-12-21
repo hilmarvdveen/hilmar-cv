@@ -2350,8 +2350,7 @@
             "stepLabel": "Stap {current} van {total}",
             "steps": {
                 "moment": "Kies een moment",
-                "details": "Jouw gegevens",
-                "confirm": "Controleer en bevestig"
+                "details": "Jouw gegevens"
             },
             "moment": {
                 "dayLabel": "Dag",
@@ -2383,9 +2382,6 @@
             },
             "confirm": {
                 "when": "Wanneer",
-                "who": "Wie",
-                "topic": "Onderwerp",
-                "topicEmpty": "Bepalen we in het gesprek",
                 "edit": "Wijzig",
                 "afterConfirm": "Na het bevestigen staat de uitnodiging in je agenda en gaat er een bevestiging naar {email}."
             }
@@ -2884,7 +2880,7 @@
             ],
             "body": [
                 {
-                    "paragraph": "Het platform is een product dat ik in productie beheer. Een bezoeker boekt in drie stappen een gesprek, en de afspraak komt via de Microsoft Graph API als Teams-vergadering in mijn Microsoft 365-agenda. De route handlers dekken contact, de CV-download en de boekingsflow, met een herinneringsroute achter een cron-secret en een wekelijkse controle op de koppeling."
+                    "paragraph": "Het platform is een product dat ik in productie beheer. Een bezoeker boekt in twee stappen een gesprek, en de afspraak komt via de Microsoft Graph API als Teams-vergadering in mijn Microsoft 365-agenda. De route handlers dekken contact, de CV-download en de boekingsflow, met een herinneringsroute achter een cron-secret en een wekelijkse controle op de koppeling."
                 },
                 {
                     "paragraph": "Beveiliging hoort bij de bouw. De Content Security Policy draagt een nonce per request, elke publieke route doorloopt dezelfde volgorde van controles, en scripts controleren voor elke commit structuur, sitemap, metadata en nonces op alle routes. Toegankelijkheid volgt WCAG 2.2 AA."

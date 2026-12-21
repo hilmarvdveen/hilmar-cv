@@ -2485,8 +2485,7 @@
             "stepLabel": "Step {current} of {total}",
             "steps": {
                 "moment": "Pick a moment",
-                "details": "Your details",
-                "confirm": "Check and confirm"
+                "details": "Your details"
             },
             "moment": {
                 "dayLabel": "Day",
@@ -2518,9 +2517,6 @@
             },
             "confirm": {
                 "when": "When",
-                "who": "Who",
-                "topic": "Topic",
-                "topicEmpty": "We settle that in the call",
                 "edit": "Change",
                 "afterConfirm": "After confirming, the invitation lands in your calendar and a confirmation goes to {email}."
             }
@@ -2884,7 +2880,7 @@
             ],
             "body": [
                 {
-                    "paragraph": "The platform is a product I run in production. A visitor books a call in three steps, and the booking lands in my Microsoft 365 calendar as a Teams meeting through the Microsoft Graph API. The route handlers cover contact, the CV download and the booking flow, with a reminder route under a cron secret and a weekly watch on the integration."
+                    "paragraph": "The platform is a product I run in production. A visitor books a call in two steps, and the booking lands in my Microsoft 365 calendar as a Teams meeting through the Microsoft Graph API. The route handlers cover contact, the CV download and the booking flow, with a reminder route under a cron secret and a weekly watch on the integration."
                 },
                 {
                     "paragraph": "Security is part of the build. The Content Security Policy carries a nonce per request, every public route passes the same order of checks, and scripts verify structure, sitemap, metadata and nonces on every route before a commit. Accessibility follows WCAG 2.2 AA."

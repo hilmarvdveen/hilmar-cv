@@ -18,7 +18,7 @@ const RAW_ARRAYS: Record<string, string[]> = {
 
 vi.mock("next-intl", () => {
   const t = ((key: string, values?: Record<string, unknown>) =>
-    values?.time ? `${key} ${values.time}` : key) as ((key: string) => string) & {
+    values?.time || values?.email ? `${key} ${values.time ?? values.email}` : key) as ((key: string) => string) & {
     raw: (key: string) => unknown;
   };
   t.raw = (key: string) => RAW_ARRAYS[key] ?? [];
@@ -81,17 +81,17 @@ const nextButton = () => screen.getAllByRole("button", { name: /navigation\.next
 const confirmButton = () =>
   screen.getAllByRole("button", { name: /navigation\.confirm/ })[0];
 
+const changeMomentButton = () => screen.getByRole("button", { name: /flow\.confirm\.edit/ });
+
 async function pickFirstSlotAndContinue(user: ReturnType<typeof userEvent.setup>) {
   await user.click(await screen.findByRole("button", { name: "09:00" }));
   await user.click(nextButton());
   await screen.findByRole("heading", { name: "flow.steps.details" });
 }
 
-async function fillDetailsAndContinue(user: ReturnType<typeof userEvent.setup>) {
+async function fillDetails(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText(/flow\.details\.name/), "Jane Doe");
   await user.type(screen.getByLabelText(/flow\.details\.email/), "jane@example.com");
-  await user.click(nextButton());
-  await screen.findByRole("heading", { name: "flow.steps.confirm" });
 }
 
 beforeEach(() => {
@@ -212,12 +212,12 @@ describe("BookingForm: Next while the calendar is down", () => {
 
 describe("BookingForm: details with direct feedback", () => {
   it("jumps to the first missing required field and names every error", async () => {
-    installFetch();
+    const fetchMock = installFetch();
     const user = userEvent.setup();
     renderForm();
     await pickFirstSlotAndContinue(user);
 
-    await user.click(nextButton());
+    await user.click(confirmButton());
     expect(screen.getByText("flow.details.errors.nameRequired")).toBeInTheDocument();
     expect(screen.getByText("flow.details.errors.emailRequired")).toBeInTheDocument();
     const nameInput = screen.getByLabelText(/flow\.details\.name/);
@@ -226,19 +226,17 @@ describe("BookingForm: details with direct feedback", () => {
 
     await user.type(nameInput, "Jane Doe");
     expect(screen.queryByText("flow.details.errors.nameRequired")).not.toBeInTheDocument();
-    await user.click(nextButton());
+    await user.click(confirmButton());
     expect(screen.getByLabelText(/flow\.details\.email/)).toHaveFocus();
 
     await user.type(screen.getByLabelText(/flow\.details\.email/), "jane@");
-    await user.click(nextButton());
+    await user.click(confirmButton());
     expect(screen.getByText("flow.details.errors.emailInvalid")).toBeInTheDocument();
+    expect(screen.queryByText(/flow\.confirm\.afterConfirm/)).not.toBeInTheDocument();
 
     await user.type(screen.getByLabelText(/flow\.details\.email/), "example.com");
-    await user.click(nextButton());
-    expect(
-      await screen.findByRole("heading", { name: "flow.steps.confirm" })
-    ).toBeInTheDocument();
-    expect(screen.getByText("jane@example.com")).toBeInTheDocument();
+    expect(screen.getByText("flow.confirm.afterConfirm jane@example.com")).toBeInTheDocument();
+    expect(fetchMock.mock.calls.some(([url]) => url === "/api/booking")).toBe(false);
   });
 });
 
@@ -248,7 +246,7 @@ describe("BookingForm: confirm", () => {
     const user = userEvent.setup();
     renderForm();
     await pickFirstSlotAndContinue(user);
-    await fillDetailsAndContinue(user);
+    await fillDetails(user);
 
     await user.click(confirmButton());
 
@@ -267,17 +265,17 @@ describe("BookingForm: confirm", () => {
     expect(localStorage.getItem("hilmar-booking-form-state")).toBeNull();
   });
 
-  it("shows the rate-limit message on a 429 and keeps the summary", async () => {
+  it("shows the rate-limit message on a 429 and keeps the details", async () => {
     installFetch({ submitStatus: 429 });
     const user = userEvent.setup();
     renderForm();
     await pickFirstSlotAndContinue(user);
-    await fillDetailsAndContinue(user);
+    await fillDetails(user);
 
     await user.click(confirmButton());
 
     expect(await screen.findByRole("alert")).toHaveTextContent("errors.tooManyRequests");
-    expect(screen.getByRole("heading", { name: "flow.steps.confirm" })).toBeInTheDocument();
+    expect(screen.getByLabelText(/flow\.details\.name/)).toHaveValue("Jane Doe");
   });
 
   it("keeps the booked time on the success screen and moves focus to its heading", async () => {
@@ -285,7 +283,7 @@ describe("BookingForm: confirm", () => {
     const user = userEvent.setup();
     renderForm();
     await pickFirstSlotAndContinue(user);
-    await fillDetailsAndContinue(user);
+    await fillDetails(user);
 
     await user.click(confirmButton());
 
@@ -298,7 +296,7 @@ describe("BookingForm: confirm", () => {
     const user = userEvent.setup();
     renderForm();
     await pickFirstSlotAndContinue(user);
-    await fillDetailsAndContinue(user);
+    await fillDetails(user);
     await user.click(confirmButton());
 
     await user.click(await screen.findByRole("button", { name: "success.another" }));
@@ -317,7 +315,7 @@ describe("BookingForm: confirm", () => {
       const user = userEvent.setup();
       renderForm();
       await pickFirstSlotAndContinue(user);
-      await fillDetailsAndContinue(user);
+      await fillDetails(user);
 
       await user.click(confirmButton());
 
@@ -330,8 +328,6 @@ describe("BookingForm: confirm", () => {
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
       await user.click(nextButton());
       expect(screen.getByLabelText(/flow\.details\.name/)).toHaveValue("Jane Doe");
-      await user.click(nextButton());
-      expect(await screen.findByRole("heading", { name: "flow.steps.confirm" })).toBeInTheDocument();
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     }
   );
@@ -341,7 +337,7 @@ describe("BookingForm: confirm", () => {
     const user = userEvent.setup();
     renderForm();
     await pickFirstSlotAndContinue(user);
-    await fillDetailsAndContinue(user);
+    await fillDetails(user);
     await user.click(confirmButton());
     await screen.findByRole("alert");
 
@@ -355,7 +351,7 @@ describe("BookingForm: confirm", () => {
     const user = userEvent.setup();
     renderForm();
     await pickFirstSlotAndContinue(user);
-    await fillDetailsAndContinue(user);
+    await fillDetails(user);
     const scrollIntoView = vi.mocked(Element.prototype.scrollIntoView);
     scrollIntoView.mockClear();
 
@@ -365,35 +361,66 @@ describe("BookingForm: confirm", () => {
     expect(alert).toHaveTextContent("errors.submissionFailed");
     expect(scrollIntoView.mock.contexts).toContain(alert);
 
-    await user.click(screen.getAllByRole("button", { name: /flow\.confirm\.edit/ })[1]);
+    await user.click(changeMomentButton());
     await user.click(nextButton());
-    expect(await screen.findByRole("heading", { name: "flow.steps.confirm" })).toBeInTheDocument();
+    await screen.findByRole("heading", { name: "flow.steps.details" });
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  it("locks the change links while the booking is being sent", async () => {
+  it("locks the moment and the fields while the booking is being sent", async () => {
     const fetchMock = installFetch();
     const user = userEvent.setup();
     renderForm();
     await pickFirstSlotAndContinue(user);
-    await fillDetailsAndContinue(user);
+    await fillDetails(user);
     fetchMock.mockImplementation(() => new Promise(() => {}));
 
     await user.click(confirmButton());
 
-    for (const change of screen.getAllByRole("button", { name: /flow\.confirm\.edit/ })) {
-      expect(change).toBeDisabled();
+    expect(changeMomentButton()).toBeDisabled();
+    for (const field of screen.getAllByRole("textbox", { name: /flow\.details/ })) {
+      expect(field).toHaveAttribute("readonly");
     }
   });
 
-  it("lets the visitor change the moment from the summary", async () => {
+  it("does not book when Next is clicked twice with saved details", async () => {
+    const fetchMock = installFetch();
+    const user = userEvent.setup();
+    renderForm();
+    await pickFirstSlotAndContinue(user);
+    await fillDetails(user);
+    await user.click(changeMomentButton());
+    await screen.findByRole("heading", { name: "flow.steps.moment" });
+
+    await user.dblClick(nextButton());
+
+    expect(await screen.findByRole("heading", { name: "flow.steps.details" })).toBeInTheDocument();
+    expect(fetchMock.mock.calls.some(([url]) => url === "/api/booking")).toBe(false);
+  });
+
+  it("does not claim a booking when the answer cannot be read", async () => {
+    const fetchMock = installFetch();
+    const user = userEvent.setup();
+    renderForm();
+    await pickFirstSlotAndContinue(user);
+    await fillDetails(user);
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, { error: "secret internals" }));
+
+    await user.click(confirmButton());
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("errors.submissionFailed");
+    expect(screen.queryByText(/secret internals/)).not.toBeInTheDocument();
+    expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("secret internals");
+  });
+
+  it("lets the visitor change the moment from the details", async () => {
     installFetch();
     const user = userEvent.setup();
     renderForm();
     await pickFirstSlotAndContinue(user);
-    await fillDetailsAndContinue(user);
+    await fillDetails(user);
 
-    await user.click(screen.getAllByRole("button", { name: /flow\.confirm\.edit/ })[0]);
+    await user.click(changeMomentButton());
 
     await waitFor(() =>
       expect(screen.getByRole("heading", { name: "flow.steps.moment" })).toBeInTheDocument()
@@ -420,6 +447,6 @@ describe("BookingForm: a stale draft", () => {
     );
     renderForm();
     expect(await screen.findByRole("button", { name: "09:00" })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "flow.steps.confirm" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "flow.steps.details" })).toBeNull();
   });
 });
