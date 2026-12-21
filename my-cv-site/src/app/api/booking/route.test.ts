@@ -101,6 +101,7 @@ describe("POST /api/booking", () => {
       slotRefusal.mockReturnValue(refusal);
       const response = await POST(post(valid()));
       expect(response.status).toBe(400);
+      expect((await response.json()).reason).toBe("notBookable");
     }
     expect(createCalendarEvent).not.toHaveBeenCalled();
   });
@@ -135,6 +136,29 @@ describe("POST /api/booking", () => {
     expect(notification?.body).toContain("Acme");
     expect(confirmation?.subject).toContain("Confirmed: our call on");
     expect(createCalendarEvent.mock.calls[0][2].subject).toContain("Intro call:");
+  });
+
+  it("reports a booking as made when the appointment exists and the mails fail", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    sendMail.mockRejectedValue(new Error("mailbox jane@example.com is down"));
+    const response = await POST(post(valid()));
+    expect(response.status).toBe(200);
+    expect(createCalendarEvent).toHaveBeenCalledTimes(1);
+    expect(sendMail).toHaveBeenCalledTimes(2);
+    const lines = JSON.stringify(logged.mock.calls);
+    expect(lines).toContain("notification, confirmation");
+    expect(lines).not.toContain("jane@example.com");
+    logged.mockRestore();
+  });
+
+  it("still confirms to the visitor when the mail to the owner fails", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    sendMail.mockRejectedValueOnce(new Error("down"));
+    const response = await POST(post(valid()));
+    expect(response.status).toBe(200);
+    expect(sendMail.mock.calls[1][2].to).toBe("jane@example.com");
+    expect(JSON.stringify(logged.mock.calls)).not.toContain("confirmation");
+    logged.mockRestore();
   });
 
   it("writes Dutch emails when the visitor booked in Dutch", async () => {

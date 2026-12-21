@@ -5,6 +5,7 @@ import { BookingForm } from "./BookingForm";
 import { BookingFormProvider } from "../context/BookingFormContext";
 import {
   formatDayButtonName,
+  formatSlotTime,
   firstBookableDay,
   fromDateKey,
   getUpcomingWorkingDays,
@@ -16,7 +17,8 @@ const RAW_ARRAYS: Record<string, string[]> = {
 };
 
 vi.mock("next-intl", () => {
-  const t = ((key: string) => key) as ((key: string) => string) & {
+  const t = ((key: string, values?: Record<string, unknown>) =>
+    values?.time ? `${key} ${values.time}` : key) as ((key: string) => string) & {
     raw: (key: string) => unknown;
   };
   t.raw = (key: string) => RAW_ARRAYS[key] ?? [];
@@ -26,6 +28,7 @@ vi.mock("next-intl", () => {
 const FIRST_DAY = firstBookableDay(new Date());
 const SECOND_DAY = getUpcomingWorkingDays(fromDateKey(FIRST_DAY), 2)[1];
 const SLOT_ONE = `${FIRST_DAY}T07:00:00.000Z`;
+const SLOT_ONE_LABEL = formatSlotTime(SLOT_ONE);
 const SLOT_TWO = `${FIRST_DAY}T07:30:00.000Z`;
 
 type JsonBody = Record<string, unknown>;
@@ -37,20 +40,29 @@ function jsonResponse(status: number, body: JsonBody) {
 type FetchOptions = {
   slotsStatus?: number;
   submitStatus?: number;
+  submitReason?: string;
 };
 
-function installFetch({ slotsStatus = 200, submitStatus = 200 }: FetchOptions = {}) {
+function installFetch({
+  slotsStatus = 200,
+  submitStatus = 200,
+  submitReason,
+}: FetchOptions = {}) {
+  let firstSlotIsFree = true;
   const fetchMock = vi.fn(async (input: string) => {
     if (input.startsWith("/api/booking/slots")) {
       if (slotsStatus !== 200) return jsonResponse(slotsStatus, { error: "down" });
       return jsonResponse(200, {
         slots: [
-          { value: SLOT_ONE, label: "09:00" },
+          ...(firstSlotIsFree ? [{ value: SLOT_ONE, label: "09:00" }] : []),
           { value: SLOT_TWO, label: "09:30" },
         ],
       });
     }
-    if (submitStatus !== 200) return jsonResponse(submitStatus, { error: "nope" });
+    firstSlotIsFree = submitStatus !== 200 && submitStatus !== 409 && !submitReason;
+    if (submitStatus !== 200) {
+      return jsonResponse(submitStatus, { error: "nope", reason: submitReason });
+    }
     return jsonResponse(200, { success: true });
   });
   vi.stubGlobal("fetch", fetchMock);
@@ -184,6 +196,20 @@ describe("BookingForm: pick a moment", () => {
   });
 });
 
+describe("BookingForm: Next while the calendar is down", () => {
+  it("leads to the retry button and asks for no time", async () => {
+    installFetch({ slotsStatus: 500 });
+    const user = userEvent.setup();
+    renderForm();
+    const retry = await screen.findByRole("button", { name: "flow.moment.retry" });
+
+    await user.click(nextButton());
+
+    expect(retry).toHaveFocus();
+    expect(screen.queryByText("flow.moment.pickTime")).not.toBeInTheDocument();
+  });
+});
+
 describe("BookingForm: details with direct feedback", () => {
   it("jumps to the first missing required field and names every error", async () => {
     installFetch();
@@ -254,22 +280,95 @@ describe("BookingForm: confirm", () => {
     expect(screen.getByRole("heading", { name: "flow.steps.confirm" })).toBeInTheDocument();
   });
 
-  it("tells the visitor the slot was just taken on a 409 and loads that day fresh", async () => {
-    const fetchMock = installFetch({ submitStatus: 409 });
+  it("keeps the booked time on the success screen and moves focus to its heading", async () => {
+    installFetch();
     const user = userEvent.setup();
     renderForm();
     await pickFirstSlotAndContinue(user);
     await fillDetailsAndContinue(user);
-    const slotRequestsBefore = fetchMock.mock.calls.filter(([input]) => input.startsWith("/api/booking/slots")).length;
 
     await user.click(confirmButton());
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("errors.slotTaken");
-    await waitFor(() =>
-      expect(
-        fetchMock.mock.calls.filter(([input]) => input.startsWith("/api/booking/slots")).length
-      ).toBeGreaterThan(slotRequestsBefore)
-    );
+    expect(await screen.findByRole("heading", { name: "success.title" })).toHaveFocus();
+    expect(screen.getByText(new RegExp(`, ${SLOT_ONE_LABEL}$`))).toBeInTheDocument();
+  });
+
+  it("offers the day without the booked time when another call is planned", async () => {
+    installFetch();
+    const user = userEvent.setup();
+    renderForm();
+    await pickFirstSlotAndContinue(user);
+    await fillDetailsAndContinue(user);
+    await user.click(confirmButton());
+
+    await user.click(await screen.findByRole("button", { name: "success.another" }));
+
+    expect(await screen.findByRole("button", { name: "09:30" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "09:00" })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    { submitStatus: 409, submitReason: "slotTaken", message: "errors.slotTaken" },
+    { submitStatus: 400, submitReason: "notBookable", message: "errors.notBookable" },
+  ])(
+    "returns to fresh times with the reason and the details kept on $submitReason",
+    async ({ submitStatus, submitReason, message }) => {
+      installFetch({ submitStatus, submitReason });
+      const user = userEvent.setup();
+      renderForm();
+      await pickFirstSlotAndContinue(user);
+      await fillDetailsAndContinue(user);
+
+      await user.click(confirmButton());
+
+      expect(await screen.findByRole("heading", { name: "flow.steps.moment" })).toBeInTheDocument();
+      const freeSlot = await screen.findByRole("button", { name: "09:30" });
+      expect(screen.queryByRole("button", { name: "09:00" })).not.toBeInTheDocument();
+      expect(screen.getByRole("alert")).toHaveTextContent(`${message} ${SLOT_ONE_LABEL}`);
+
+      await user.click(freeSlot);
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      await user.click(nextButton());
+      expect(screen.getByLabelText(/flow\.details\.name/)).toHaveValue("Jane Doe");
+      await user.click(nextButton());
+      expect(await screen.findByRole("heading", { name: "flow.steps.confirm" })).toBeInTheDocument();
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    }
+  );
+
+  it("drops the reason for a refused time once another day is chosen", async () => {
+    installFetch({ submitStatus: 409 });
+    const user = userEvent.setup();
+    renderForm();
+    await pickFirstSlotAndContinue(user);
+    await fillDetailsAndContinue(user);
+    await user.click(confirmButton());
+    await screen.findByRole("alert");
+
+    await user.click(screen.getByRole("button", { name: formatDayButtonName(SECOND_DAY, "en") }));
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("scrolls a failed booking into view and clears it after a change", async () => {
+    installFetch({ submitStatus: 500 });
+    const user = userEvent.setup();
+    renderForm();
+    await pickFirstSlotAndContinue(user);
+    await fillDetailsAndContinue(user);
+    const scrollIntoView = vi.mocked(Element.prototype.scrollIntoView);
+    scrollIntoView.mockClear();
+
+    await user.click(confirmButton());
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("errors.submissionFailed");
+    expect(scrollIntoView.mock.contexts).toContain(alert);
+
+    await user.click(screen.getAllByRole("button", { name: /flow\.confirm\.edit/ })[1]);
+    await user.click(nextButton());
+    expect(await screen.findByRole("heading", { name: "flow.steps.confirm" })).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("lets the visitor change the moment from the summary", async () => {

@@ -2433,9 +2433,10 @@
             "emailAction": "Mail me",
             "callAction": "Bel me",
             "submissionFailed": "De boeking is niet gelukt",
-            "loadSlotsFailed": "De beschikbare tijden konden niet worden geladen. Probeer het zo opnieuw. Mailen naar hilmar@hilmarvanderveen.com kan ook, dan plan ik het gesprek voor je in.",
+            "loadSlotsFailed": "De beschikbare tijden konden niet worden geladen. Probeer het opnieuw of neem contact op, dan plan ik het gesprek voor je in.",
             "submissionFailedDetail": "Je boeking is niet verzonden. Probeer het zo opnieuw. Mailen naar hilmar@hilmarvanderveen.com of bellen met +31 6 8014 9947 kan ook. Dan plan ik het gesprek voor je in.",
-            "slotTaken": "Dit tijdstip is net voor jou geboekt. Kies een ander moment via Wijzig bij Wanneer.",
+            "slotTaken": "Iemand anders heeft {time} net geboekt. Je gegevens zijn bewaard. Kies een andere tijd.",
+            "notBookable": "{time} kan niet meer worden geboekt. Je gegevens zijn bewaard. Kies een andere tijd.",
             "tooManyRequests": "Te veel pogingen kort achter elkaar. Wacht een minuut en probeer het dan opnieuw."
         }
     },

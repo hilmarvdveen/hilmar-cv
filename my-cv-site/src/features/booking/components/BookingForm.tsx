@@ -71,16 +71,25 @@ const INPUT_CLASS =
 const inputClass = (hasError: boolean) =>
   `${INPUT_CLASS} ${hasError ? "border-red-500" : "border-gray-500 focus:border-emerald-600"}`;
 
-function scrollAndFocus(
-  element: HTMLElement | null,
-  block: ScrollLogicalPosition = "center"
-) {
-  if (!element) return;
+type RefusalReason = "slotTaken" | "notBookable";
+
+type RefusedMoment = { time: string; reason: RefusalReason };
+
+function refusalReason(status: number, reason: unknown): RefusalReason | null {
+  if (status === 409) return "slotTaken";
+  return reason === "notBookable" ? "notBookable" : null;
+}
+
+function scrollIntoReach(element: HTMLElement | null, block: ScrollLogicalPosition = "center") {
   const reduceMotion =
     typeof window.matchMedia === "function" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  element.scrollIntoView?.({ behavior: reduceMotion ? "auto" : "smooth", block });
-  element.focus({ preventScroll: true });
+  element?.scrollIntoView?.({ behavior: reduceMotion ? "auto" : "smooth", block });
+}
+
+function scrollAndFocus(element: HTMLElement | null, block?: ScrollLogicalPosition) {
+  scrollIntoReach(element, block);
+  element?.focus({ preventScroll: true });
 }
 
 async function fetchSlots(date: string): Promise<TimeSlot[] | null> {
@@ -122,6 +131,7 @@ export const BookingForm = () => {
   const [failedDate, setFailedDate] = useState("");
   const [showDateInput, setShowDateInput] = useState(false);
   const [timeError, setTimeError] = useState(false);
+  const [refusedMoment, setRefusedMoment] = useState<RefusedMoment | null>(null);
   const [fieldErrors, setFieldErrors] = useState<DetailsErrors>({});
 
   const requestedDate = useRef("");
@@ -137,6 +147,9 @@ export const BookingForm = () => {
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const stickyBarRef = useRef<HTMLDivElement>(null);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const submitErrorRef = useRef<HTMLDivElement>(null);
+  const successHeadingRef = useRef<HTMLHeadingElement>(null);
 
   const workingDays = useMemo(
     () => getUpcomingWorkingDays(fromDateKey(firstBookableDay(new Date())), VISIBLE_DAYS),
@@ -192,9 +205,9 @@ export const BookingForm = () => {
   }, [details.date, todayKey, workingDays, updateDetail]);
 
   useEffect(() => {
-    if (!dateIsLoadable || cachedSlots) return;
+    if (status === "submitted" || !dateIsLoadable || cachedSlots) return;
     void loadSlots(details.date);
-  }, [details.date, dateIsLoadable, cachedSlots, loadSlots]);
+  }, [status, details.date, dateIsLoadable, cachedSlots, loadSlots]);
 
   useEffect(() => {
     if (slotsStatus !== "ready" || !details.time) return;
@@ -214,6 +227,14 @@ export const BookingForm = () => {
   }, [step]);
 
   useEffect(() => {
+    if (submitError) scrollIntoReach(submitErrorRef.current);
+  }, [submitError]);
+
+  useEffect(() => {
+    if (status === "submitted") scrollAndFocus(successHeadingRef.current);
+  }, [status]);
+
+  useEffect(() => {
     const bar = stickyBarRef.current;
     if (!bar) return;
     const applyMeasuredOffset = () => {
@@ -231,8 +252,21 @@ export const BookingForm = () => {
     };
   }, []);
 
+  const moveToStep = (nextStep: BookingStep) => {
+    setSubmitError(null);
+    goToStep(nextStep);
+  };
+
+  const returnToMoment = (reason: RefusalReason) => {
+    setRefusedMoment({ time: formatSlotTime(details.time), reason });
+    updateDetail("time", "");
+    forgetSlots(details.date);
+    goToStep(1);
+  };
+
   const selectDay = (date: string) => {
     if (date === details.date) return;
+    setRefusedMoment(null);
     updateDetail("date", date);
     updateDetail("time", "");
     setFailedDate("");
@@ -247,6 +281,7 @@ export const BookingForm = () => {
 
   const selectSlot = (value: string) => {
     updateDetail("time", value);
+    setRefusedMoment(null);
     setTimeError(false);
     trackBookingEvent("booking_slot_selected", { date: details.date });
   };
@@ -265,6 +300,10 @@ export const BookingForm = () => {
 
   const handleNext = () => {
     if (step === 1) {
+      if (slotsStatus === "failed") {
+        scrollAndFocus(retryRef.current);
+        return;
+      }
       if (!details.time) {
         setTimeError(true);
         trackBookingEvent("booking_validation_error", { step, field: "time" });
@@ -272,7 +311,7 @@ export const BookingForm = () => {
         scrollAndFocus(firstSlot ?? slotGroupRef.current);
         return;
       }
-      goToStep(2);
+      moveToStep(2);
       return;
     }
     if (step === 2) {
@@ -284,12 +323,12 @@ export const BookingForm = () => {
         focusField(first);
         return;
       }
-      goToStep(3);
+      moveToStep(3);
     }
   };
 
   const handleBack = () => {
-    if (step > 1) goToStep((step - 1) as BookingStep);
+    if (step > 1) moveToStep((step - 1) as BookingStep);
   };
 
   const handleSubmit = async () => {
@@ -316,15 +355,17 @@ export const BookingForm = () => {
         const result = await response.json().catch(() => ({}));
         console.error("Booking submission failed:", response.status, result.error);
         setStatus("idle");
-        if (response.status === 409) forgetSlots(details.date);
+        trackBookingEvent("booking_failed", { status: response.status });
+        const refusal = refusalReason(response.status, result.reason);
+        if (refusal) {
+          returnToMoment(refusal);
+          return;
+        }
         setSubmitError(
           response.status === 429
             ? t("errors.tooManyRequests")
-            : response.status === 409
-              ? t("errors.slotTaken")
-              : t("errors.submissionFailedDetail")
+            : t("errors.submissionFailedDetail")
         );
-        trackBookingEvent("booking_failed", { status: response.status });
         return;
       }
       forgetSlots(details.date);
@@ -351,7 +392,11 @@ export const BookingForm = () => {
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100">
             <CalendarCheck className="h-7 w-7 text-emerald-700" aria-hidden="true" />
           </div>
-          <h2 className="mt-5 text-section-title text-textMain">
+          <h2
+            ref={successHeadingRef}
+            tabIndex={-1}
+            className="mt-5 text-section-title text-textMain outline-none"
+          >
             {t("success.title")}
           </h2>
           <p className="mt-3 leading-relaxed text-gray-600">
@@ -402,6 +447,17 @@ export const BookingForm = () => {
 
   const renderMoment = () => (
     <div>
+      {refusedMoment && (
+        <div
+          role="alert"
+          className="mb-4 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4"
+        >
+          <AlertTriangle className="mt-0.5 h-5 w-5 flex-shrink-0 text-red-600" aria-hidden="true" />
+          <p className="text-sm text-red-800">
+            {t(`errors.${refusedMoment.reason}`, { time: refusedMoment.time })}
+          </p>
+        </div>
+      )}
       <div role="group" aria-labelledby="booking-day-label">
         <div className="flex min-h-11 items-center justify-between gap-3">
           <p id="booking-day-label" className="text-sm font-semibold text-textMain">
@@ -474,15 +530,21 @@ export const BookingForm = () => {
           <p id="booking-slot-label" className="text-sm font-semibold text-textMain">
             {t("flow.moment.timeLabel")}
           </p>
-          <p className="text-xs text-gray-500" aria-live="polite">
-            {slotStatusText}
+          <p
+            id="booking-slot-status"
+            aria-live="polite"
+            className={
+              timeError ? "text-right text-sm font-medium text-red-600" : "text-xs text-gray-500"
+            }
+          >
+            {timeError ? t("flow.moment.pickTime") : slotStatusText}
           </p>
         </div>
         <div
           ref={slotGroupRef}
           role="group"
           aria-labelledby="booking-slot-label"
-          aria-describedby={timeError ? "booking-slot-error" : undefined}
+          aria-describedby={timeError ? "booking-slot-status" : undefined}
           tabIndex={-1}
           className="mt-3 min-h-[200px] scroll-mt-4 outline-none"
         >
@@ -503,6 +565,7 @@ export const BookingForm = () => {
                 <div className="min-w-0 flex-1">
                   <p className="text-sm text-gray-700">{t("errors.loadSlotsFailed")}</p>
                   <button
+                    ref={retryRef}
                     type="button"
                     onClick={retryLoadingSlots}
                     className="-mb-2 mt-3 rounded py-2 text-sm font-semibold text-primary underline underline-offset-4 focus-ring"
@@ -558,16 +621,7 @@ export const BookingForm = () => {
             </div>
           )}
         </div>
-        <div className="mt-2 flex items-start justify-between gap-4">
-          <p className="text-xs text-gray-500">{t("flow.moment.timezone")}</p>
-          <p
-            id="booking-slot-error"
-            aria-live="polite"
-            className="min-h-5 text-right text-sm font-medium text-red-600"
-          >
-            {timeError ? t("flow.moment.pickTime") : ""}
-          </p>
-        </div>
+        <p className="mt-2 min-h-5 text-xs text-gray-500">{t("flow.moment.timezone")}</p>
       </div>
     </div>
   );
@@ -649,14 +703,14 @@ export const BookingForm = () => {
         <ConfirmRow
           label={t("flow.confirm.when")}
           editLabel={t("flow.confirm.edit")}
-          onEdit={() => goToStep(1)}
+          onEdit={() => moveToStep(1)}
         >
           {formatLongDate(details.date, locale)}, {formatSlotTime(details.time)}
         </ConfirmRow>
         <ConfirmRow
           label={t("flow.confirm.who")}
           editLabel={t("flow.confirm.edit")}
-          onEdit={() => goToStep(2)}
+          onEdit={() => moveToStep(2)}
         >
           {details.name.trim()}
           {details.company.trim() && `, ${details.company.trim()}`}
@@ -665,7 +719,7 @@ export const BookingForm = () => {
         <ConfirmRow
           label={t("flow.confirm.topic")}
           editLabel={t("flow.confirm.edit")}
-          onEdit={() => goToStep(2)}
+          onEdit={() => moveToStep(2)}
         >
           {details.topic.trim() || (
             <span className="font-normal text-gray-500">{t("flow.confirm.topicEmpty")}</span>
@@ -677,6 +731,7 @@ export const BookingForm = () => {
       </p>
       {submitError && (
         <div
+          ref={submitErrorRef}
           role="alert"
           className="mt-5 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4"
         >
@@ -712,7 +767,7 @@ export const BookingForm = () => {
               ref={headingRef}
               id={STEP_HEADING_ID}
               tabIndex={-1}
-              className="mt-1 scroll-mt-4 text-section-title text-textMain outline-none"
+              className="mt-1 scroll-mt-8 text-section-title text-textMain outline-none"
             >
               {t(`flow.steps.${STEP_KEYS[step]}`)}
             </h2>

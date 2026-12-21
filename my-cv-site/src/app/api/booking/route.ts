@@ -69,7 +69,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return NextResponse.json({ error: "Invalid date format" }, { status: 400 });
     }
     if (bookingDate < new Date()) {
-      return NextResponse.json({ error: "Booking date cannot be in the past" }, { status: 400 });
+      return NextResponse.json({ error: "Booking date cannot be in the past", reason: "notBookable" }, { status: 400 });
     }
 
     const credentials = getGraphCredentials();
@@ -88,7 +88,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return NextResponse.json({ reason: "slotTaken" }, { status: 409 });
     }
     if (refusal) {
-      return NextResponse.json({ error: "Not a bookable time" }, { status: 400 });
+      return NextResponse.json({ error: "Not a bookable time", reason: "notBookable" }, { status: 400 });
     }
 
     const bookingInput: BookingEmailInput = {
@@ -113,23 +113,32 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const notification = renderBookingNotificationEmail(booking);
     const confirmation = renderBookingConfirmationEmail(booking);
 
-    await sendMail(client, smtpUser, {
-      to: smtpUser,
-      toName: "Hilmar van der Veen",
-      subject: notification.subject,
-      body: notification.html,
-      isHtml: true,
-      replyTo: booking.email,
-      replyToName: booking.name,
-    });
-
-    await sendMail(client, smtpUser, {
-      to: booking.email,
-      toName: booking.name,
-      subject: confirmation.subject,
-      body: confirmation.html,
-      isHtml: true,
-    });
+    const deliveries = await Promise.allSettled([
+      sendMail(client, smtpUser, {
+        to: smtpUser,
+        toName: "Hilmar van der Veen",
+        subject: notification.subject,
+        body: notification.html,
+        isHtml: true,
+        replyTo: booking.email,
+        replyToName: booking.name,
+      }),
+      sendMail(client, smtpUser, {
+        to: booking.email,
+        toName: booking.name,
+        subject: confirmation.subject,
+        body: confirmation.html,
+        isHtml: true,
+      }),
+    ]);
+    const undelivered = ["notification", "confirmation"].filter(
+      (_, position) => deliveries[position].status === "rejected"
+    );
+    if (undelivered.length > 0) {
+      console.error(
+        `Booking created for the slot ${booking.isoDate}, mail not sent: ${undelivered.join(", ")}`
+      );
+    }
 
     console.log(`Booking created for the slot ${booking.isoDate}`);
 

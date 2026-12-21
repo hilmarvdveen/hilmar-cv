@@ -38,7 +38,12 @@ decisions together. The new flow asks for two.
   A disabled button makes the visitor guess what is wrong. Instead, pressing
   Next runs validation, writes an inline error under the field, scrolls the
   first invalid field into view, and focuses it. On step 1 the same rule
-  brings the time grid into view and focuses the first time.
+  brings the time grid into view and focuses the first time. The message
+  takes the place of the count above the times. When the calendar cannot be
+  read, Next leads to the retry button instead.
+- A failed booking scrolls its message into view, because the sticky bar
+  covers it on a small phone. Any change of step clears it.
+- The success screen moves focus to its heading.
 - Errors clear live once a field has been flagged, so the visitor sees the
   message go away while typing. Fields that have never been flagged are not
   validated on every keystroke, so nobody is nagged before they finish.
@@ -112,7 +117,8 @@ button and no picker.)
   is unset, the fallback is `0px`, and the banner sits flush with the
   viewport bottom as before.
 - Scroll targets inside the form (step header, heading, time group) use
-  `scroll-mt-4`. The root already carries `scroll-padding-top` for the
+  `scroll-mt-4`, except the step heading, which uses `scroll-mt-8` so the
+  step label above it stays clear of the header. The root already carries `scroll-padding-top` for the
   header, and the two add up (see `LAYOUT.md`). With `scroll-mt-28` a step
   change landed the heading 177px down and left a phone 425px for four
   fields.
@@ -138,14 +144,23 @@ button and no picker.)
   selects only start and end, asks 100 events a page and follows every
   `@odata.nextLink`, because Graph's default page of 10 would hide later
   events on a busy day. A taken slot answers
-  409 `slotTaken` and the form says so, with Change next to When as the
-  way out. Any other refused time answers 400. Without this check a stale
+  409 `slotTaken`, any other refused time answers 400 `notBookable`. Both
+  bring the visitor back to step 1 with fresh times, the details kept and a
+  message above the days that names the refused time. It disappears once a
+  day or a time is picked. Without this check a stale
   grid or a direct request could book any moment, also a taken one or
   03:00 on a Sunday (found in the production test of 6 October 2026).
   Two visitors confirming the same slot within the same second can still
   both get through, because the check and the event are two Graph calls.
-- After a booking, and after a 409, the form forgets the cached times of
-  that day, so the next look at that day loads it fresh.
+- After a booking, and after a refused time, the form forgets the cached
+  times of that day, so the next look at that day loads it fresh. After a
+  booking it waits with loading until the visitor plans another call,
+  because fresh times no longer hold the booked one and the success screen
+  would lose it.
+- Once the calendar event exists the booking API answers success, also when
+  one of the two emails fails. The log names the email that was not sent and
+  no personal data. An error would send the visitor into a retry against
+  their own appointment.
 - A booking draft is saved for seven days and restored on return. A restored
   time that is no longer free is dropped silently. A saved step is only
   restored when the data it needs is still there.
